@@ -1,0 +1,22 @@
+# 打包产物
+dist_*/
+build_*/
+dist_fast_*/
+build_fast_*/
+*.spec
+*.log
+
+# 交付包（exe / zip 通过 Release 分发，不入库）
+交付/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# 编辑器
+.vscode/
+.idea/
+Thumbs.db
+
+# 本地诊断截图
+tools/*.png
