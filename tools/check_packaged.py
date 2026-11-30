@@ -1,6 +1,7 @@
 import ctypes
 import ctypes.wintypes
 import os
+import struct
 import subprocess
 import sys
 import tempfile
@@ -14,7 +15,7 @@ except Exception:
     except Exception:
         pass
 
-from PIL import ImageGrab
+from PIL import Image, ImageGrab
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 exe = sys.argv[1]
@@ -38,10 +39,44 @@ if not hwnd:
     raise SystemExit(2)
 print("hwnd", hwnd)
 time.sleep(2)
+
 rect = ctypes.wintypes.RECT()
 ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect))
 print("rect", rect.left, rect.top, rect.right, rect.bottom)
-img = ImageGrab.grab(bbox=(rect.left, rect.top, rect.right, rect.bottom), all_screens=True)
+w, h = rect.right - rect.left, rect.bottom - rect.top
+
+
+def print_window(hwnd, w, h):
+    """Capture the window even when other windows overlap it."""
+    user32, gdi32 = ctypes.windll.user32, ctypes.windll.gdi32
+    hdc = user32.GetWindowDC(hwnd)
+    mem = gdi32.CreateCompatibleDC(hdc)
+    bmp = gdi32.CreateCompatibleBitmap(hdc, w, h)
+    gdi32.SelectObject(mem, bmp)
+    ok = user32.PrintWindow(hwnd, mem, 2)  # PW_RENDERFULLCONTENT
+    header = struct.pack("IiiHHIIiiII", 40, w, h, 1, 32, 0, w * h * 4, 0, 0, 0, 0)
+    info = ctypes.create_string_buffer(header)
+    buf = ctypes.create_string_buffer(w * h * 4)
+    gdi32.GetDIBits(mem, bmp, 0, h, buf, info, 0)
+    gdi32.DeleteObject(bmp)
+    gdi32.DeleteDC(mem)
+    user32.ReleaseDC(hwnd, hdc)
+    img = Image.frombuffer("RGB", (w, h), buf, "raw", "BGRX", 0, 1)
+    img = img.transpose(Image.FLIP_TOP_BOTTOM)
+    return ok, img
+
+
+ok, img = print_window(hwnd, w, h)
+extrema = img.convert("L").getextrema()
+print("printwindow", ok, "extrema", extrema)
+if ok != 1 or extrema[1] < 30:
+    # fallback: bring to front and grab the screen
+    ctypes.windll.user32.ShowWindow(hwnd, 9)
+    ctypes.windll.user32.SetForegroundWindow(hwnd)
+    time.sleep(1.5)
+    img = ImageGrab.grab(bbox=(rect.left, rect.top, rect.right, rect.bottom), all_screens=True)
+    print("fallback ImageGrab", img.size)
+
 img.save(out)
 print("saved", out, img.size)
 ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)
