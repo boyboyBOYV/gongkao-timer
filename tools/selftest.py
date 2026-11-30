@@ -119,9 +119,9 @@ check(tp.running and tp.total >= 1.9, "short finish keeps timer running")
 tp._reset_state(keep_name=False, silent=True)
 tp._refresh(force=True)
 
-# a middle row can never become the start; every set begins at module 1
+# starting is still locked to module 1, but a click can jump once running
 tp.switch_module(2, quiet=True)
-check(tp.active == 0, "cannot jump to a middle module")
+check(tp.active == 0, "cannot switch subjects before the clock starts")
 tp.start()
 check(tp.active == 0 and tp.total == 0, "start always begins at module 1")
 time.sleep(3.3)
@@ -134,13 +134,22 @@ check(tp.running and tp.active == 0 and tp.total >= before_total,
       "theme switch keeps running timer on module 1")
 app.toggle_theme()
 app.update()
+tp.switch_module(4, quiet=True)
+app.update()
+check(tp.active == 4, "clicking a subject row jumps straight to it")
+check(tp.modules[0]["seconds"] >= 3.0, "the module we left keeps its elapsed time")
+check(tp.running and tp.total > 0, "jump keeps the clock running")
+time.sleep(1.2)
+app.update()
+check(tp.modules[4]["seconds"] > 1.0, "time accrues on the clicked module")
 before = len(app.store.runs())
 tp.finish()
 app.update()
 check(len(app.store.runs()) == before + 1, "sequential run saved")
 last = app.store.runs()[-1]
-check(last["modules"][0]["seconds"] > 0 and last["modules"][2]["seconds"] == 0,
-      "only the first module has elapsed time")
+check(last["modules"][0]["seconds"] > 0 and last["modules"][4]["seconds"] > 0
+      and last["modules"][1]["seconds"] == 0,
+      "only visited modules carry elapsed time")
 
 # clicking the name field selects the whole default name for quick overwrite
 app.deiconify()
@@ -188,11 +197,13 @@ rp.metric_seg.set_index(0, notify=True)
 app.update()
 check(rp.chart.metric == "time", "chart switches back to time mode")
 
-# the timer page is strictly sequential: its rows are inert, no drag reorder
+# rows accept clicks (jump), but never drag: no grip, no reorder API
 app.deiconify()
 app.show_page("timer")
 app.update()
-check(tp.module_rows[0].interactive is False, "timer module rows are non-interactive")
+check(tp.module_rows[0].interactive is True, "timer module rows accept clicks")
+check(tp.module_rows[0].show_grip is False and tp.module_rows[0].on_drag_end is None,
+      "timer module rows cannot be dragged")
 check(not hasattr(tp, "move_module") and not hasattr(tp, "drag_module"),
       "timer page has no reorder API")
 check(not hasattr(app, "_key_digit"), "number keys cannot jump modules")

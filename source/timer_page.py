@@ -422,7 +422,7 @@ class TimerPage(tk.Frame):
         self.mod_head_label.configure(text="整体计时" if single else "模块分段")
         self.dist_head_label.configure(text="整体用时" if single else "本套分段")
         self.mod_foot_hint.configure(
-            text="整套一次计时，不需要切换模块" if single else "按顺序完成各模块；点「下一模块」继续")
+            text="整套一次计时，不需要切换模块" if single else "点科目行可随时切换；点「下一模块」按顺序推进")
         self.seg_hint.configure(
             text=(f"不分模块 · 目标 {fmt(self.total_target)}" if single
                   else f"按顺序计时 · {len(self.modules)} 段 · 目标 {fmt(self.total_target)}"))
@@ -460,7 +460,9 @@ class TimerPage(tk.Frame):
         single = len(self.modules) == 1
         for i, m in enumerate(self.modules):
             row = ModuleRow(self.modules_scroll.inner, m["name"], m["color"], m["target"],
-                            interactive=False, height=96 if single else 68)
+                            interactive=not single, show_grip=False,
+                            on_click=(None if single else (lambda i=i: self.switch_module(i))),
+                            height=96 if single else 68)
             row.pack(fill="x", pady=S(3), padx=S(1))
             self.module_rows.append(row)
         if single:
@@ -550,11 +552,11 @@ class TimerPage(tk.Frame):
     def switch_module(self, idx, quiet=False):
         if idx < 0 or idx >= len(self.modules) or idx == self.active:
             return
-        # Modules advance strictly in order.  Jumping to a middle row would
-        # recreate the "start from anywhere" flow this app intentionally avoids.
-        if idx != self.active + 1:
+        # Starting a set is still locked to the first module, but once the
+        # clock is running any subject row can be clicked to jump there.
+        if not self.running and not self.paused:
             if not quiet:
-                self.app.toast("模块按顺序进行，请用「下一模块」", "warn")
+                self.app.toast("先点「开始计时」，再切换科目", "warn")
             return
         self._accumulate()
         self.active = idx
@@ -719,11 +721,11 @@ class TimerPage(tk.Frame):
         if self.total <= 0:
             self.seg_hint.configure(
                 text=(f"未开始 · 整卷一次计时 · 目标 {fmt(self.total_target)}" if single
-                      else f"未开始 · 按顺序从「{m['name']}」开始 · 目标 {fmt(self.total_target)}"))
+                      else f"未开始 · 从「{m['name']}」开始 · 目标 {fmt(self.total_target)}"))
         else:
             self.seg_hint.configure(
                 text=(f"{status} · 整体计时 · 目标 {fmt(self.total_target)}" if single
-                      else f"{status} · {len(self.modules)} 段 · 目标 {fmt(self.total_target)}"))
+                      else f"{status} · 点科目可切换 · {len(self.modules)} 段 · 目标 {fmt(self.total_target)}"))
 
         for i, row in enumerate(self.module_rows):
             row.update_data(self.modules[i]["seconds"], i == self.active)

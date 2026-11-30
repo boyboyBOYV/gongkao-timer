@@ -824,7 +824,8 @@ def _fmt_min_label(value):
 
 class ModuleRow(tk.Canvas):
     def __init__(self, master, name, color, target_sec, parent_bg=None,
-                 on_click=None, on_drag_end=None, height=62, interactive=True, **kw):
+                 on_click=None, on_drag_end=None, height=62, interactive=True,
+                 show_grip=True, **kw):
         parent_bg = parent_bg or theme.C("SURFACE")
         super().__init__(master, bg=parent_bg, height=S(height), highlightthickness=0, bd=0, **kw)
         self.name = name
@@ -840,6 +841,7 @@ class ModuleRow(tk.Canvas):
         self.hover = False
         self.dragging = False
         self.interactive = interactive
+        self.show_grip = bool(interactive and show_grip)
         self.tall = height >= 88
         self._hover_t = 0.0
         self._hover_to = 0.0
@@ -864,6 +866,9 @@ class ModuleRow(tk.Canvas):
 
     def _motion(self, e):
         if not self._press_xy:
+            return
+        if not self.on_drag_end:
+            # Click-only rows (timer page) never enter a drag state.
             return
         dx = abs(e.x_root - self._press_xy[0])
         dy = abs(e.y_root - self._press_xy[1])
@@ -982,7 +987,7 @@ class ModuleRow(tk.Canvas):
             round_rect(self, S(1), S(8), S(4), h - S(8), S(2), self.color, outline="")
 
         # small drag grip (only when rows are actually draggable)
-        if self.interactive:
+        if self.show_grip:
             self.create_text(S(10), S(31), text="⋮", fill=theme.C("TEXT_FAINT"),
                              font=get_font(12), anchor="center")
 

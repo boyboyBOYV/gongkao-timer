@@ -20,3 +20,6 @@ Thumbs.db
 
 # 本地诊断截图
 tools/*.png
+
+# 本地预览原图（仓库只用 docs/screenshots）
+preview/

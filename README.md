@@ -1,4 +1,4 @@
-# 公考计时器 · 本地版（v1.4）
+# 公考计时器 · 本地版（v1.5）
 
 纯本地运行的考公刷题计时器：分模块计时、套题命名、历史用时/得分折线、日间/夜间主题。
 内置行测、申论、公安三种模板，其中公安卷不分模块、整卷一条计时。
@@ -28,14 +28,15 @@ python source\gk_timer.py
 
 数据保存在 `%APPDATA%\GongkaoTimer\data.json`；删除该文件即可恢复初始状态。
 
-## v1.4 功能
+## v1.5 功能
 
+- 计时进行中点任意科目行即可直接跳过去（上一段的用时自动结清），也可以点「下一模块」顺序推进。
 - 新增「公安」模板：单模块整卷计时（默认 120 分钟），计时页不出现「下一模块」，记录与趋势按整卷一条处理。
 - 三种模板可在计时页一键切换；小时/分钟/秒目标都可逐块调整，记录页可修正实际用时。
 - 记录页筛选与折线支持「全部 / 行测 / 申论 / 公安」；单模块记录只画总用时（或总分）一条曲线。
 - 页面切换为新旧两页联动的横移动画（约 0.24 秒）；模块行、按钮、导航胶囊、进度条和 Toast 都有 eased 过渡。
 - 页头不放自绘的「最小化」按钮；需要收进任务栏时使用 Windows 标题栏的最小化，计时继续在后台累计。
-- 分模块模板固定按第 1 段开始，点「下一模块」顺序推进；模块行不支持从中间开始，也不能拖动排序。
+- 分模块模板每套固定从第 1 段开始；计时中点任意科目行可立即切换，但模块行不能拖动排序。
 - 记录页每块可录入得分，列表和详情显示总分；折线图可在「用时 / 得分」之间切换，得分模式统计有分套数、平均分和最高分。
 - 右上角「日间 / 夜间」即时切换，不重置正在跑的计时；选择写入 `ui.theme`。
 - 套题命名、分模块/总用时、CSV 导出（含总分和每块得分）、重命名/删除、单实例运行。
@@ -59,7 +60,7 @@ python tools\check_drag_events.py
 python tools\check_dialogs.py
 ```
 
-`selftest.py` 覆盖数据、计时、保存、记录、主题、顺序推进、禁止拖动、得分与得分图表，以及公安整卷模板；`check_animations.py` 验证联动切页、导航动画、主题/页头 hover 和最小化/恢复；`check_drag_events.py` 验证计时页拖动不会改变顺序；`check_dialogs.py` 验证目标编辑（含公安整卷）和记录数据编辑弹窗的解析与保存；`check_preview_police.py` 生成公安模板演示截图。
+`selftest.py` 覆盖数据、计时、保存、记录、主题、点击切科目、禁止拖动、得分与得分图表，以及公安整卷模板；`check_animations.py` 验证联动切页、导航动画、主题/页头 hover 和最小化/恢复；`check_drag_events.py` 验证计时页拖动不会改变顺序；`check_dialogs.py` 验证目标编辑（含公安整卷）和记录数据编辑弹窗的解析与保存；`check_preview_police.py` 生成公安模板演示截图。
 
 ## 打包（PyInstaller）
 
@@ -78,8 +79,8 @@ $tk = Join-Path $base "tcl\tk8.6"
   --manifest "$proj\app.manifest" `
   --add-data "$proj\app_icon.ico;." `
   --add-data "$tcl;tcl/tcl8.6" --add-data "$tk;tcl/tk8.6" `
-  --distpath "$proj\dist_v14" --workpath "$proj\build_v14" `
-  --specpath "$proj\build_v14" "$proj\source\gk_timer.py"
+  --distpath "$proj\dist_v15" --workpath "$proj\build_v15" `
+  --specpath "$proj\build_v15" "$proj\source\gk_timer.py"
 
 # 快速版（onedir，启动更快，推荐交付）
 & $py -m PyInstaller --noconfirm --clean --onedir --windowed `
@@ -87,8 +88,8 @@ $tk = Join-Path $base "tcl\tk8.6"
   --manifest "$proj\app.manifest" `
   --add-data "$proj\app_icon.ico;." `
   --add-data "$tcl;tcl\tcl8.6" --add-data "$tk;tcl\tk8.6" `
-  --distpath "$proj\dist_fast_v14" --workpath "$proj\build_fast_v14" `
-  --specpath "$proj\build_fast_v14" "$proj\source\gk_timer.py"
+  --distpath "$proj\dist_fast_v15" --workpath "$proj\build_fast_v15" `
+  --specpath "$proj\build_fast_v15" "$proj\source\gk_timer.py"
 ```
 
 打包后的快速版必须保留整个 `公考计时器` 文件夹（含 `_internal`），不能只移动 exe。
@@ -127,4 +128,5 @@ tools\
 ## 说明
 
 个人备考自用项目，代码可自由参考；转载或二次分发请注明出处（boyboyBOYV）。
+
 

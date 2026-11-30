@@ -36,19 +36,20 @@ $common = @(
 
 Write-Host "构建单文件版 ..."
 & $Python -m PyInstaller @common --onefile `
-    --distpath (Join-Path $proj "dist_v14") `
-    --workpath (Join-Path $proj "build_v14") `
-    --specpath (Join-Path $proj "build_v14") $entry
+    --distpath (Join-Path $proj "dist_v15") `
+    --workpath (Join-Path $proj "build_v15") `
+    --specpath (Join-Path $proj "build_v15") $entry
 if ($LASTEXITCODE -ne 0) { throw "单文件版构建失败。" }
 
 Write-Host "构建快速版（onedir）..."
 & $Python -m PyInstaller @common --onedir `
-    --distpath (Join-Path $proj "dist_fast_v14") `
-    --workpath (Join-Path $proj "build_fast_v14") `
-    --specpath (Join-Path $proj "build_fast_v14") $entry
+    --distpath (Join-Path $proj "dist_fast_v15") `
+    --workpath (Join-Path $proj "build_fast_v15") `
+    --specpath (Join-Path $proj "build_fast_v15") $entry
 if ($LASTEXITCODE -ne 0) { throw "快速版构建失败。" }
 
 Write-Host "完成："
-Write-Host "  单文件版：dist_v14\公考计时器.exe"
-Write-Host "  快速版：  dist_fast_v14\公考计时器\公考计时器.exe"
+Write-Host "  单文件版：dist_v15\公考计时器.exe"
+Write-Host "  快速版：  dist_fast_v15\公考计时器\公考计时器.exe"
+
 
