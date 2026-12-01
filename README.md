@@ -23,18 +23,14 @@
 
 ## Windows 桌面版
 
-![计时页](docs/screenshots/timer-light.png)
-
-![专注页 · 学霸模式](docs/screenshots/focus-light.png)
-
-![公安整卷计时](docs/screenshots/police-timer.png)
+三页布局：计时、专注、记录、设置；窗口、页头、托盘提示均已更新为「5ive的考公计时器」。桌面版界面截图待重新生成，网页版截图见上。
 
 ## 下载即用（Windows 10/11）
 
 到 [Releases](../../releases) 下载：
 
-- `gongkao-timer-v1.8-onefile.exe`：单文件版（就是「5ive的考公计时器-单文件版」），双击就跑，适合直接放桌面。
-- `gongkao-timer-v1.8-portable.zip`：快速版，解压后运行 `5ive的考公计时器\5ive的考公计时器.exe`，启动更快；整个文件夹要一起保留。
+- `5ive的考公计时器-单文件版.exe`：单文件版，双击就跑，适合直接放桌面。
+- `5ive的考公计时器-快速版.zip`：快速版，解压后运行 `5ive的考公计时器\\5ive的考公计时器.exe`，启动更快；整个文件夹要一起保留。
 
 程序不写注册表，数据只存在 `%APPDATA%\GongkaoTimer\data.json`，删掉这个文件就恢复初始状态。
 
@@ -80,24 +76,10 @@ python source\gk_timer.py
 - 记录页筛选与折线支持「全部 / 行测 / 申论 / 公安」；单模块记录只画总用时（或总分）一条曲线。
 - 页面切换为新旧两页联动的横移动画（约 0.24 秒）；模块行、按钮、导航胶囊、进度条和 Toast 都有 eased 过渡。
 - 页头不放自绘的「最小化」按钮；需要收进任务栏时使用 Windows 标题栏的最小化，计时继续在后台累计。
-- 分模块模板每套固定从第 1 段开始；计时中点任意科目行可立即切换，但模块行不能拖动排序。
+- v1.5 当时每套固定从第 1 段开始；v1.8 起开始前可选起始段，计时中仍可点行切换，但模块行不能拖动排序。
 - 记录页每块可录入得分，列表和详情显示总分；折线图可在「用时 / 得分」之间切换，得分模式统计有分套数、平均分和最高分。
 - 右上角「日间 / 夜间」即时切换，不重置正在跑的计时；选择写入 `ui.theme`。
 - 套题命名、分模块/总用时、CSV 导出（含总分和每块得分）、重命名/删除、单实例运行。
-
-## 截图
-
-| 计时页（学霸模式锁定） | 专注页（夜间） |
-| --- | --- |
-| ![锁定](docs/screenshots/focus-lock.png) | ![专注夜间](docs/screenshots/focus-dark.png) |
-
-| 记录页（日间） | 设置页（日间） |
-| --- | --- |
-| ![记录页](docs/screenshots/records-light.png) | ![设置页](docs/screenshots/settings-light.png) |
-
-| 计时页（夜间） | 调整目标 |
-| --- | --- |
-| ![夜间](docs/screenshots/timer-dark.png) | ![调整目标](docs/screenshots/dialog-target.png) |
 
 ## 自测
 
