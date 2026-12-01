@@ -29,8 +29,9 @@
 
 到 [Releases](../../releases) 下载：
 
-- `5ive的考公计时器-单文件版.exe`：单文件版，双击就跑，适合直接放桌面。
-- `5ive的考公计时器-快速版.zip`：快速版，解压后运行 `5ive的考公计时器\\5ive的考公计时器.exe`，启动更快；整个文件夹要一起保留。
+- `5ive-gongkao-timer-v1.8-onefile.exe`：单文件版，双击就跑，适合直接放桌面；程序名显示为「5ive的考公计时器」。
+- `5ive-gongkao-timer-v1.8-portable.zip`：快速版，解压后运行 `5ive的考公计时器\5ive的考公计时器.exe`，启动更快；整个文件夹要一起保留。
+- `5ive-gongkao-timer-v1.8-web.zip`：网页版离线包，解压后放到任意静态站点即可。
 
 程序不写注册表，数据只存在 `%APPDATA%\GongkaoTimer\data.json`，删掉这个文件就恢复初始状态。
 
