@@ -751,7 +751,7 @@ input:focus-visible,
 @media (max-width: 960px) {
   .chart-controls { gap: 8px; }
   .chart-controls .range-seg { order: 1; }
-  .chart-controls .legend { order: 2; flex: 1 0 100%; }
+  .chart-controls .legend { order: 2; flex: 1 0 100%; flex-wrap: wrap; overflow-x: visible; row-gap: 5px; }
 }
 .legend::-webkit-scrollbar { display: none; }
 .legend-chip {
@@ -1098,6 +1098,9 @@ input:focus-visible,
   .modules-foot { padding: 8px 4px 1px; }
   .tips-card { padding: 12px 16px; }
   .tips-grid { margin-top: 6px; gap: 4px 10px; }
+  .area-dist { align-self: stretch; height: 100%; }
+  .dist-card { display: flex; flex-direction: column; }
+  .dist-list { flex: 1; justify-content: space-between; }
 }
 
 @media (min-width: 961px) and (max-height: 860px) {

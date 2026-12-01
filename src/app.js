@@ -572,8 +572,7 @@ async function finishTimer() {
   T = makeTimerFromState();
   saveState();
   selectedRunId = run.id;
-  renderRecords();
-  navigate('records', { push: false });
+  navigate('records');
   toast(`已保存「${run.name}」· 可在记录页补分数`, 'ok');
 }
 async function resetTimer() {
@@ -780,6 +779,10 @@ function updateHeader() {
   updateLiveChip();
   updateDocumentTitle();
 }
+function clearToasts() {
+  const stack = document.getElementById('toastStack');
+  if (stack) stack.replaceChildren();
+}
 function navigate(name, { push = true } = {}) {
   if (!['timer', 'focus', 'records', 'settings'].includes(name)) name = 'timer';
   const changed = currentView !== name;
@@ -797,6 +800,7 @@ function navigate(name, { push = true } = {}) {
     try { history.pushState({ view: name }, '', `#${name}`); } catch (_) { /* ignore */ }
   }
   if (changed) {
+    clearToasts();
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }
   updateHeader();
@@ -1987,7 +1991,7 @@ function renderSettings() {
             <button class="switch" type="button" id="wakeToggle" role="switch" aria-checked="${state.ui.wake}" aria-label="计时中保持屏幕常亮"></button>
           </div>
           <div class="install-panel">
-            <strong>${installed ? '已作为独立应用运行' : '还没有放到主屏幕'}</strong>
+            <strong>${installed ? '已作为独立应用运行' : '还没有安装到桌面 / 主屏幕'}</strong>
             <p>${installed ? '从主屏幕图标打开时，即使断网也能使用。' : '添加后可以像 App 一样全屏打开，并且离线可用。'}</p>
             <button class="btn btn-soft btn-sm" type="button" id="installBtn">${ICONS.install}${installed ? '查看说明' : '安装说明'}</button>
           </div>
@@ -2155,8 +2159,20 @@ function desktopPayload() {
     exported_from: 'web',
   };
 }
-function downloadBlob(filename, content, type) {
+async function downloadBlob(filename, content, type) {
   const blob = new Blob([content], { type });
+  if (isIOS() && navigator.canShare && navigator.share) {
+    try {
+      const file = new File([blob], filename, { type });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        return true;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return false;
+      // 分享面板不可用时，继续走普通下载。
+    }
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -2165,11 +2181,13 @@ function downloadBlob(filename, content, type) {
   document.body.appendChild(a);
   a.click();
   window.setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 700);
+  return true;
 }
-function exportJSON() {
+async function exportJSON() {
   const payload = desktopPayload();
   const text = JSON.stringify(payload, null, 1);
-  downloadBlob(`公考计时器-备份-${fileStamp()}.json`, text, 'application/json');
+  const ok = await downloadBlob(`公考计时器-备份-${fileStamp()}.json`, text, 'application/json');
+  if (!ok) return;
   state.ui.lastExport = Date.now();
   saveState();
   toast('已导出 JSON 备份，可导入电脑版或用其他设备恢复', 'ok');
@@ -2178,7 +2196,7 @@ function csvCell(value) {
   const text = String(value ?? '');
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
-function exportCSV() {
+async function exportCSV() {
   const runs = [...state.runs].sort((a, b) => a.created - b.created);
   const names = [];
   runs.forEach((run) => {
@@ -2197,9 +2215,9 @@ function exportCSV() {
     names.forEach((n) => row.push(byName[n] && byName[n].score !== null ? fmtScore(byName[n].score) : ''));
     lines.push(row.map(csvCell).join(','));
   });
-  downloadBlob(`公考计时记录-${fileStamp()}.csv`, `\uFEFF${lines.join('\r\n')}`, 'text/csv;charset=utf-8');
-  toast('已导出 CSV，可用 Excel 打开', 'ok');
-}
+  const ok = await downloadBlob(`公考计时记录-${fileStamp()}.csv`, `\uFEFF${lines.join('\r\n')}`, 'text/csv;charset=utf-8');
+  if (!ok) return;
+  toast('已导出 CSV，可用 Excel 打开', 'ok');}
 function importNormalize(raw) {
   if (!raw || typeof raw !== 'object') throw new Error('文件内容不是有效的 JSON 对象');
   const preset = PRESET_ORDER.includes(raw.preset) ? raw.preset : '行测';
