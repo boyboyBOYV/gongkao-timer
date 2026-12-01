@@ -218,7 +218,7 @@ class SettingsPage(tk.Frame):
             tk.Label(row, text=t, bg=SURFACE, fg=TEXT_FAINT, font=get_font(9.3),
                      anchor="w", justify="left", wraplength=S(380)).pack(side="left", fill="x",
                                                                         padx=(S(6), 0))
-        label(dbody, "公考计时器 · 本地版 v1.7", 9, theme.C("VERSION_TEXT")).pack(side="bottom", anchor="w",
+        label(dbody, "5ive的考公计时器 · 本地版 v1.8", 9, theme.C("VERSION_TEXT")).pack(side="bottom", anchor="w",
                                                                   pady=(S(10), 0))
 
     # ------------------------------------------------------------------ sync / rows
@@ -416,7 +416,7 @@ class SettingsPage(tk.Frame):
     def export_csv(self):
         path = filedialog.asksaveasfilename(
             parent=self.app, title="导出计时记录", defaultextension=".csv",
-            filetypes=[("CSV 文件", "*.csv")], initialfile="公考计时记录.csv",
+            filetypes=[("CSV 文件", "*.csv")], initialfile="5ive考公记录.csv",
         )
         if not path:
             return

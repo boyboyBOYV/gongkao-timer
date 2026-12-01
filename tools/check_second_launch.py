@@ -25,7 +25,7 @@ def find_main():
         if n:
             buf = ctypes.create_unicode_buffer(n + 1)
             u.GetWindowTextW(hwnd, buf, n + 1)
-            if "公考计时器" in buf.value:
+            if "5ive的考公计时器" in buf.value:
                 found.append(hwnd)
         return True
 

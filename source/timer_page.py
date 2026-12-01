@@ -297,7 +297,7 @@ class TimerPage(tk.Frame):
         self.modules_scroll.pack(fill="both", expand=True, pady=(S(8), 0))
         mod_foot = tk.Frame(mbody, bg=SURFACE)
         mod_foot.pack(fill="x", pady=(S(6), 0), padx=S(4))
-        self.mod_foot_hint = label(mod_foot, "按顺序完成各模块；点「下一模块」继续", 9, TEXT_FAINT)
+        self.mod_foot_hint = label(mod_foot, "开始前点模块行选起始段；计时中可随时切换，也可点「下一模块」", 9, TEXT_FAINT)
         self.mod_foot_hint.pack(side="left")
         self.btn_targets = PillButton(mod_foot, "调整目标", self.edit_targets, "ghost",
                                       height=28, width=76, font_size=9.5,
@@ -522,8 +522,11 @@ class TimerPage(tk.Frame):
         if not self.modules:
             self.app.toast("请先在「模块设置」里添加模块", "warn")
             return
-        # Every new set starts from the first module; there is no start-at-any-row.
-        self._reset_state(keep_name=True, silent=True)
+        # Start from the module selected before the clock starts.  A new set
+        # still resets all elapsed time, so the chosen module is only a start
+        # point, not a continuation of previous data.
+        start_index = self.active
+        self._reset_state(keep_name=True, silent=True, start_index=start_index)
         self.running = True
         self.paused = False
         self.saved = False
@@ -571,11 +574,13 @@ class TimerPage(tk.Frame):
     def switch_module(self, idx, quiet=False):
         if idx < 0 or idx >= len(self.modules) or idx == self.active:
             return
-        # Starting a set is still locked to the first module, but once the
-        # clock is running any subject row can be clicked to jump there.
+        # Before the clock starts any subject row can choose the starting
+        # module.  Once running, the same click still jumps to any module.
         if not self.running and not self.paused:
+            self.active = idx
+            self._refresh(force=True)
             if not quiet:
-                self.app.toast("先点「开始计时」，再切换科目", "warn")
+                self.app.toast(f"起始模块设为「{self.modules[idx]['name']}」", "info")
             return
         self._accumulate()
         self.active = idx
@@ -586,7 +591,7 @@ class TimerPage(tk.Frame):
             self.app.toast(f"切换到「{self.modules[idx]['name']}」", "info")
 
     def next_module(self):
-        if self.total <= 0:
+        if self.total <= 0 and not (self.running or self.paused):
             self.app.toast("先点「开始计时」，再切换模块", "warn")
             return
         if self.active + 1 >= len(self.modules):
@@ -613,7 +618,7 @@ class TimerPage(tk.Frame):
         except Exception:
             pass
 
-    def _reset_state(self, keep_name=True, silent=False):
+    def _reset_state(self, keep_name=True, silent=False, start_index=0):
         self.running = False
         self.paused = False
         self._last = None
@@ -622,7 +627,7 @@ class TimerPage(tk.Frame):
         except Exception:
             pass
         self.total = 0.0
-        self.active = 0
+        self.active = start_index if 0 <= start_index < len(self.modules) else 0
         for m in self.modules:
             m["seconds"] = 0.0
         self.saved = True

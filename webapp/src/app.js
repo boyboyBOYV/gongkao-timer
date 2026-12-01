@@ -1,7 +1,7 @@
 'use strict';
 
 /* ============================================================
-   公考计时器 · 离线网页版
+   5ive的考公计时器 · 离线网页版
    Data stays in this browser's localStorage. The JSON format is
    compatible with the Windows desktop app (data.json, version 3).
    ============================================================ */
@@ -433,10 +433,13 @@ function persistTimer() {
   }
   saveState();
 }
-function resetRuntime(keepName = true) {
+function resetRuntime(keepName = true, startIndex = 0) {
   const name = keepName ? T.name : nextSuiteName(state.preset);
+  const selected = Number.isInteger(startIndex)
+    ? Math.min(Math.max(startIndex, 0), Math.max(0, T.modules.length - 1))
+    : 0;
   T.total = 0;
-  T.active = 0;
+  T.active = selected;
   T.modules.forEach((m) => { m.seconds = 0; });
   T.running = false;
   T.paused = false;
@@ -482,7 +485,7 @@ async function startTimer() {
     });
     if (!ok) return;
   }
-  resetRuntime(true);
+  resetRuntime(true, T.active);
   T.running = true;
   T.paused = false;
   T.activeStartedAt = Date.now();
@@ -493,7 +496,8 @@ async function startTimer() {
   updateTimerLive();
   updateFocusViews();
   requestWakeLock();
-  toast('开始计时，按顺序完成各模块', 'ok');
+  const startName = T.modules[T.active]?.name;
+  toast(startName ? `从「${startName}」开始计时` : '开始计时，按顺序完成各模块', 'ok');
 }
 function pauseTimer() {
   if (!T?.running) return;
@@ -527,7 +531,11 @@ function toggleTimer() {
 function switchModule(index, quiet = false) {
   if (!T || index < 0 || index >= T.modules.length || index === T.active) return;
   if (!T.running && !T.paused) {
-    if (!quiet) toast('先点「开始计时」，再切换科目', 'warn');
+    T.active = index;
+    T.activeStartedAt = null;
+    persistTimer();
+    updateTimerLive();
+    if (!quiet) toast(`起始模块设为「${T.modules[index].name}」`, 'info');
     return;
   }
   commitClock();
@@ -769,9 +777,9 @@ function updateLiveChip() {
 }
 function updateDocumentTitle() {
   if (T && (T.total > 0 || T.running)) {
-    document.title = `${fmt(displayTotal())} · ${T.preset} · 公考计时器`;
+    document.title = `${fmt(displayTotal())} · ${T.preset} · 5ive的考公计时器`;
   } else {
-    document.title = '公考计时器 · 离线版';
+    document.title = '5ive的考公计时器';
   }
 }
 function updateHeader() {
@@ -857,13 +865,13 @@ function installInstructionsHTML() {
     ? [
         ['用 Safari 打开', '必须用 Safari；微信、QQ 等内置浏览器不能「添加到主屏幕」。'],
         ['点底部的「分享」按钮', '就是方框里向上箭头的图标。'],
-        ['选择「添加到主屏幕」', '可以改名为「公考计时」，点右上角「添加」。'],
+        ['选择「添加到主屏幕」', '可以改名为「5ive的考公计时器」，点右上角「添加」。'],
         ['从主屏幕图标打开', '首次打开后即使断网也能用；数据只存在这台设备。'],
       ]
     : [
         ['用 Chrome 或 Edge 打开', '电脑端也可以安装成独立窗口。'],
         ['打开浏览器菜单', '手机端点右上角菜单，电脑端点地址栏右侧的安装图标。'],
-        ['选择「安装应用」或「添加到主屏幕」', '确认后桌面会出现「公考计时」图标。'],
+        ['选择「安装应用」或「添加到主屏幕」', '确认后桌面会出现「5ive的考公计时器」图标。'],
         ['从图标打开', '断网也能启动；数据保存在当前浏览器里。'],
       ];
   const stepHTML = steps.map(([title, desc], i) => `
@@ -978,14 +986,14 @@ function renderTimer() {
       <section class="card modules-card area-modules" aria-label="模块分段">
         <div class="modules-head">
           <div class="modules-title"><span class="card-title-lg">${single ? '整体计时' : '模块分段'}</span></div>
-          <span class="modules-hint" id="modulesHint">${single ? '整套一次计时，不需要切换模块' : '点科目行可随时切换；也可以用「下一模块」按顺序推进'}</span>
+          <span class="modules-hint" id="modulesHint">${single ? '整套一次计时，不需要切换模块' : '开始前点科目行选起始段；计时中可随时切换，也可用「下一模块」推进'}</span>
         </div>
         <div class="module-list" id="moduleList">
           ${moduleRows}
         </div>
         ${singleStats}
         <div class="modules-foot">
-          <span id="modulesFootHint">${single ? '目标 ' + fmt(T.totalTarget) : '按顺序完成各模块；点「下一模块」继续'}</span>
+          <span id="modulesFootHint">${single ? '目标 ' + fmt(T.totalTarget) : '从所选模块开始，按顺序继续；点「下一模块」推进'}</span>
           <button class="btn btn-ghost btn-sm js-adjust-target" type="button" ${T.total > 0 ? 'disabled' : ''}>调整目标</button>
         </div>
       </section>
@@ -1927,7 +1935,7 @@ function renderSettings() {
         <div class="template-head">
           <div>
             <div class="card-title-lg">模块模板</div>
-            <div class="template-tip">设置每个模块的目标用时；用 ↑ ↓ 调整顺序，计时页固定按这个顺序进行。</div>
+            <div class="template-tip">设置每个模块的目标用时；用 ↑ ↓ 调整顺序。计时页默认从第一段开始，开始前可点模块行选择起始段。</div>
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
             <span class="chip chip-accent template-tag">当前模板：${esc(draft.preset)}</span>
@@ -1995,7 +2003,7 @@ function renderSettings() {
             <p>${installed ? '从主屏幕图标打开时，即使断网也能使用。' : '添加后可以像 App 一样全屏打开，并且离线可用。'}</p>
             <button class="btn btn-soft btn-sm" type="button" id="installBtn">${ICONS.install}${installed ? '查看说明' : '安装说明'}</button>
           </div>
-          <div class="version-line">公考计时器 · 离线网页版 v1.0 · 与桌面版 v1.7 数据格式互通<br>${storageText}</div>
+          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.1 · 与桌面版 v1.8 数据格式互通<br>${storageText}</div>
         </section>
       </div>
     </div>`;
@@ -2186,7 +2194,7 @@ async function downloadBlob(filename, content, type) {
 async function exportJSON() {
   const payload = desktopPayload();
   const text = JSON.stringify(payload, null, 1);
-  const ok = await downloadBlob(`公考计时器-备份-${fileStamp()}.json`, text, 'application/json');
+  const ok = await downloadBlob(`5ive的考公计时器-备份-${fileStamp()}.json`, text, 'application/json');
   if (!ok) return;
   state.ui.lastExport = Date.now();
   saveState();
@@ -2215,7 +2223,7 @@ async function exportCSV() {
     names.forEach((n) => row.push(byName[n] && byName[n].score !== null ? fmtScore(byName[n].score) : ''));
     lines.push(row.map(csvCell).join(','));
   });
-  const ok = await downloadBlob(`公考计时记录-${fileStamp()}.csv`, `\uFEFF${lines.join('\r\n')}`, 'text/csv;charset=utf-8');
+  const ok = await downloadBlob(`5ive考公记录-${fileStamp()}.csv`, `\uFEFF${lines.join('\r\n')}`, 'text/csv;charset=utf-8');
   if (!ok) return;
   toast('已导出 CSV，可用 Excel 打开', 'ok');}
 function importNormalize(raw) {

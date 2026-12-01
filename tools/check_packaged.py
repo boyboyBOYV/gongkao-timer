@@ -32,7 +32,7 @@ print("pid", proc.pid, "data", data)
 hwnd = 0
 end = time.time() + 25
 while time.time() < end:
-    hwnd = ctypes.windll.user32.FindWindowW(None, "公考计时器 · 本地版")
+    hwnd = ctypes.windll.user32.FindWindowW(None, "5ive的考公计时器 · 本地版")
     if hwnd:
         break
     time.sleep(0.5)

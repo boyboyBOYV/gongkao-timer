@@ -201,7 +201,7 @@ class TrayIcon:
         nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
         nid.uCallbackMessage = TRAY_CALLBACK
         nid.hIcon = self.icon
-        nid.szTip = "公考计时器 · 本地版（计时在后台继续）"
+        nid.szTip = "5ive的考公计时器 · 本地版（计时在后台继续）"
         self._nid = nid
         self.icon_added = bool(self._shell.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid)))
         return self.icon_added

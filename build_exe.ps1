@@ -26,7 +26,7 @@ if (-not (Test-Path $tk)) { throw "找不到 Tk 运行时：$tk" }
 
 $common = @(
     "--noconfirm", "--clean", "--windowed",
-    "--name", "公考计时器",
+    "--name", "5ive的考公计时器",
     "--icon", $icon,
     "--manifest", $manifest,
     "--add-data", "$icon;.",
@@ -36,20 +36,20 @@ $common = @(
 
 Write-Host "构建单文件版 ..."
 & $Python -m PyInstaller @common --onefile `
-    --distpath (Join-Path $proj "dist_v17") `
-    --workpath (Join-Path $proj "build_v17") `
-    --specpath (Join-Path $proj "build_v17") $entry
+    --distpath (Join-Path $proj "dist_v18") `
+    --workpath (Join-Path $proj "build_v18") `
+    --specpath (Join-Path $proj "build_v18") $entry
 if ($LASTEXITCODE -ne 0) { throw "单文件版构建失败。" }
 
 Write-Host "构建快速版（onedir）..."
 & $Python -m PyInstaller @common --onedir `
-    --distpath (Join-Path $proj "dist_fast_v17") `
-    --workpath (Join-Path $proj "build_fast_v17") `
-    --specpath (Join-Path $proj "build_fast_v17") $entry
+    --distpath (Join-Path $proj "dist_fast_v18") `
+    --workpath (Join-Path $proj "build_fast_v18") `
+    --specpath (Join-Path $proj "build_fast_v18") $entry
 if ($LASTEXITCODE -ne 0) { throw "快速版构建失败。" }
 
 Write-Host "完成："
-Write-Host "  单文件版：dist_v17\公考计时器.exe"
-Write-Host "  快速版：  dist_fast_v17\公考计时器\公考计时器.exe"
+Write-Host "  单文件版：dist_v18\5ive的考公计时器.exe"
+Write-Host "  快速版：  dist_fast_v18\5ive的考公计时器\5ive的考公计时器.exe"
 
 

@@ -736,7 +736,7 @@ class RecordsPage(tk.Frame):
         path = filedialog.asksaveasfilename(
             parent=self.app, title="导出计时记录", defaultextension=".csv",
             filetypes=[("CSV 文件", "*.csv")],
-            initialfile="公考计时记录.csv",
+            initialfile="5ive考公记录.csv",
         )
         if not path:
             return

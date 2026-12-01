@@ -1,4 +1,4 @@
-# 公考计时器 · Windows 本地版 v1.7 + 离线网页版
+# 5ive的考公计时器 · Windows 本地版 v1.8 + 离线网页版
 
 纯本地运行的考公刷题计时器：分模块计时、套题命名、历史用时/得分折线、日间/夜间主题，以及计时中挡回其他程序的「学霸模式」。
 关闭窗口（点右上角 X）不会退出，而是收进系统托盘继续计时；右键托盘图标可显示或退出。
@@ -16,6 +16,7 @@
 ![网页版记录页 · iPhone](docs/screenshots/web-records-mobile.png)
 
 - 网页版已复刻三套模板、分模块计时、套题记录 / 用时与得分趋势、模块设置。
+- 计时前可以点模块行选择从哪一段开始；计时中仍可随时点行切换。网页版与电脑版行为一致。
 - 网页版不能拦截其他 App，专注页改为记录离开次数和时长；真正限制请用 iOS「屏幕使用时间 / 专注模式」。
 - 数据与电脑版互通：设置页导出 JSON 可导入电脑版；电脑版 `%APPDATA%\GongkaoTimer\data.json` 可导入网页版。
 - 源码在 `webapp/`，构建 `python tools\build_web.py`，静态文件发布在 `gh-pages` 分支。
@@ -32,8 +33,8 @@
 
 到 [Releases](../../releases) 下载：
 
-- `gongkao-timer-v1.7-onefile.exe`：单文件版（就是「公考计时器-单文件版」），双击就跑，适合直接放桌面。
-- `gongkao-timer-v1.7-portable.zip`：快速版，解压后运行 `公考计时器\公考计时器.exe`，启动更快；整个文件夹要一起保留。
+- `gongkao-timer-v1.8-onefile.exe`：单文件版（就是「5ive的考公计时器-单文件版」），双击就跑，适合直接放桌面。
+- `gongkao-timer-v1.8-portable.zip`：快速版，解压后运行 `5ive的考公计时器\5ive的考公计时器.exe`，启动更快；整个文件夹要一起保留。
 
 程序不写注册表，数据只存在 `%APPDATA%\GongkaoTimer\data.json`，删掉这个文件就恢复初始状态。
 
@@ -47,6 +48,12 @@ python source\gk_timer.py
 ```
 
 数据保存在 `%APPDATA%\GongkaoTimer\data.json`；删除该文件即可恢复初始状态。
+
+## v1.8 功能
+
+- 应用名称统一为「5ive的考公计时器」，窗口、页头、托盘提示与设置页版本信息同步更新；数据目录仍为 `%APPDATA%\GongkaoTimer`，旧记录不会丢。
+- 开始计时前，点任意模块行即可选择起始模块；点「开始计时」后从该模块开始累计，前面未做的模块保持 0。计时中点击模块行切换的行为保持不变。
+- 网页版同步此功能，并更新为「5ive的考公计时器 · 离线网页版 v1.1」。
 
 ## v1.7 功能
 
@@ -115,7 +122,7 @@ $py = "<Python 3.13 路径>\python.exe"
 & $proj\build_exe.ps1 -Python $py
 ```
 
-脚本会先生成单文件版 `dist_v17\公考计时器.exe`，再生成快速版 `dist_fast_v17\公考计时器\`。也可以手动执行：
+脚本会先生成单文件版 `dist_v18\5ive的考公计时器.exe`，再生成快速版 `dist_fast_v18\5ive的考公计时器\`。也可以手动执行：
 
 ```powershell
 $base = & $py -c "import sys; print(sys.base_prefix)"
@@ -124,24 +131,24 @@ $tk = Join-Path $base "tcl\tk8.6"
 
 # 单文件版
 & $py -m PyInstaller --noconfirm --clean --onefile --windowed `
-  --name "公考计时器" --icon "$proj\app_icon.ico" `
+  --name "5ive的考公计时器" --icon "$proj\app_icon.ico" `
   --manifest "$proj\app.manifest" `
   --add-data "$proj\app_icon.ico;." `
   --add-data "$tcl;tcl/tcl8.6" --add-data "$tk;tcl/tk8.6" `
-  --distpath "$proj\dist_v17" --workpath "$proj\build_v17" `
-  --specpath "$proj\build_v17" "$proj\source\gk_timer.py"
+  --distpath "$proj\dist_v18" --workpath "$proj\build_v18" `
+  --specpath "$proj\build_v18" "$proj\source\gk_timer.py"
 
 # 快速版（onedir，启动更快，推荐交付）
 & $py -m PyInstaller --noconfirm --clean --onedir --windowed `
-  --name "公考计时器" --icon "$proj\app_icon.ico" `
+  --name "5ive的考公计时器" --icon "$proj\app_icon.ico" `
   --manifest "$proj\app.manifest" `
   --add-data "$proj\app_icon.ico;." `
   --add-data "$tcl;tcl/tcl8.6" --add-data "$tk;tcl/tk8.6" `
-  --distpath "$proj\dist_fast_v17" --workpath "$proj\build_fast_v17" `
-  --specpath "$proj\build_fast_v17" "$proj\source\gk_timer.py"
+  --distpath "$proj\dist_fast_v18" --workpath "$proj\build_fast_v18" `
+  --specpath "$proj\build_fast_v18" "$proj\source\gk_timer.py"
 ```
 
-打包后的快速版必须保留整个 `公考计时器` 文件夹（含 `_internal`），不能只移动 exe。
+打包后的快速版必须保留整个 `5ive的考公计时器` 文件夹（含 `_internal`），不能只移动 exe。
 
 ## 结构
 

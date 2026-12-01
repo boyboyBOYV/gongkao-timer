@@ -1,4 +1,4 @@
-"""公考计时器 · 本地版 — application entry point."""
+"""5ive的考公计时器 · 本地版 — application entry point."""
 import ctypes
 import os
 import sys
@@ -68,7 +68,7 @@ from timer_page import TimerPage
 from widgets import Chip, PillButton, Segmented, Toast, confirm, get_font
 from theme import ACCENT_SOFT
 
-APP_TITLE = "公考计时器 · 本地版"
+APP_TITLE = "5ive的考公计时器 · 本地版"
 
 
 _BOOT_OPENED = False
@@ -109,7 +109,7 @@ class Header(tk.Frame):
 
         brand = tk.Frame(self, bg=HEADER)
         brand.pack(side="left")
-        tk.Label(brand, text="公考计时器", bg=HEADER, fg=TEXT, font=get_font(17, "bold"),
+        tk.Label(brand, text="5ive的考公计时器", bg=HEADER, fg=TEXT, font=get_font(17, "bold"),
                  anchor="w").pack(anchor="w")
         tk.Label(brand, text="分模块计时 · 套题曲线 · 全部存在本机", bg=HEADER, fg=TEXT_FAINT,
                  font=get_font(9), anchor="w").pack(anchor="w")
@@ -336,7 +336,7 @@ class App(tk.Tk):
             pass
         self.withdraw()
         if self.tray:
-            self.tray.set_tip("公考计时器 · 本地版（已收进托盘，计时继续）")
+            self.tray.set_tip("5ive的考公计时器 · 本地版（已收进托盘，计时继续）")
 
     def restore_from_tray(self):
         self._tray_hidden = False
@@ -347,7 +347,7 @@ class App(tk.Tk):
         except Exception:
             pass
         if self.tray:
-            self.tray.set_tip("公考计时器 · 本地版（计时在后台继续）")
+            self.tray.set_tip("5ive的考公计时器 · 本地版（计时在后台继续）")
         self.after(60, self._grab_focus)
         self.after(90, self._apply_titlebar)
 
@@ -496,7 +496,7 @@ class App(tk.Tk):
             pass
 
     def set_title(self, timer_text=""):
-        title = f"{timer_text} · 公考计时器" if timer_text else APP_TITLE
+        title = f"{timer_text} · 5ive的考公计时器" if timer_text else APP_TITLE
         if self.title() != title:
             self.title(title)
 
@@ -616,7 +616,7 @@ def _single_instance():
             if n:
                 buf = ctypes.create_unicode_buffer(n + 1)
                 user32.GetWindowTextW(hwnd, buf, n + 1)
-                if "公考计时器" in buf.value:
+                if "5ive的考公计时器" in buf.value:
                     found.append(hwnd)
             return True
 
@@ -635,8 +635,8 @@ def _single_instance():
             user32.ShowWindow(found[0], 9)
             user32.SetForegroundWindow(found[0])
         else:
-            user32.MessageBoxW(None, "公考计时器已经在运行，请查看任务栏。",
-                               "公考计时器", 0x40)
+            user32.MessageBoxW(None, "5ive的考公计时器已经在运行，请查看任务栏。",
+                               "5ive的考公计时器", 0x40)
         return None
     except Exception:
         return True
