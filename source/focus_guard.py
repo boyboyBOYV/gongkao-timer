@@ -194,6 +194,8 @@ class FocusGuard:
                 self.app.toast(f"学霸模式：已挡回「{label}」", "warn")
 
     def _raise_app(self):
+        if getattr(self.app, "_tray_hidden", False):
+            return
         hwnd = getattr(self.app, "hwnd", None) or 0
         if not hwnd:
             return

@@ -34,11 +34,23 @@ def settle(app, seconds=0.5):
 
 def shot(widget, name):
     widget.update_idletasks()
+    try:
+        widget.lift()
+        widget.attributes("-topmost", True)
+    except Exception:
+        pass
+    for _ in range(10):
+        widget.update()
+        time.sleep(0.05)
     x, y = widget.winfo_rootx(), widget.winfo_rooty()
     w, h = widget.winfo_width(), widget.winfo_height()
     img = ImageGrab.grab(bbox=(x, y, x + w, y + h), all_screens=True)
+    try:
+        widget.attributes("-topmost", False)
+    except Exception:
+        pass
     img.save(os.path.join(ROOT, "preview", name))
-    print(name, img.size)
+    print(name, img.size, (x, y, w, h))
 
 
 app = App()

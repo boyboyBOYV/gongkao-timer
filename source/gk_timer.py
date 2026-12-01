@@ -59,6 +59,7 @@ from settings_page import SettingsPage
 from focus_guard import FocusGuard
 from focus_page import FocusPage
 from store import Store, data_dir
+from tray import TrayIcon, TRAY_RESTORE, WINDOW_CLASS
 from theme import (
     ACCENT, BG, BORDER, HEADER, S, SURFACE, SURFACE_2, TEXT, TEXT_DIM, TEXT_FAINT,
     fmt, font,
@@ -168,6 +169,9 @@ class App(tk.Tk):
         self.store = Store()
         _boot_log("App: store ready")
         self.hwnd = 0
+        self.tray = None
+        self._tray_hidden = False
+        self._quitting = False
         self.focus_guard = FocusGuard(self)
         self.theme_mode = self.store.state.get("ui", {}).get("theme", "dark")
         if self.theme_mode not in ("dark", "light"):
@@ -217,6 +221,14 @@ class App(tk.Tk):
         self._apply_titlebar()
         self.deiconify()
         self.lift()
+        if sys.platform.startswith("win"):
+            try:
+                self.tray = TrayIcon(self, resource_path("app_icon.ico"))
+                _boot_log(f"App: tray icon added={self.tray.icon_added}")
+                self.after(200, self._poll_tray)
+            except Exception:
+                self.tray = None
+                _boot_log("App: tray failed\n" + traceback.format_exc())
         self.after(80, self._grab_focus)
         self.after(120, self._apply_titlebar)
         self.protocol("WM_DELETE_WINDOW", self.on_close)
@@ -306,6 +318,56 @@ class App(tk.Tk):
                 self.state("iconic")
             except Exception:
                 pass
+
+    # ------------------------------------------------------------------ tray
+    def hide_to_tray(self):
+        """The window's X button parks the app in the tray; the clock keeps going."""
+        if self._tray_hidden or self._quitting:
+            return
+        if not self.tray or not self.tray.icon_added:
+            # No tray icon means no way back: fall back to the taskbar.
+            self.minimize_to_taskbar()
+            return
+        self._tray_hidden = True
+        try:
+            self.store.state.setdefault("ui", {})["geometry"] = self.geometry()
+            self.store.save()
+        except Exception:
+            pass
+        self.withdraw()
+        if self.tray:
+            self.tray.set_tip("公考计时器 · 本地版（已收进托盘，计时继续）")
+
+    def restore_from_tray(self):
+        self._tray_hidden = False
+        try:
+            self.deiconify()
+            self.state("normal")
+            self.lift()
+        except Exception:
+            pass
+        if self.tray:
+            self.tray.set_tip("公考计时器 · 本地版（计时在后台继续）")
+        self.after(60, self._grab_focus)
+        self.after(90, self._apply_titlebar)
+
+    def on_tray_event(self, kind):
+        if kind == "show":
+            self.restore_from_tray()
+        elif kind == "exit":
+            self.quit_app()
+
+    def _poll_tray(self):
+        tray = self.tray
+        if tray is not None and not self._quitting:
+            while tray.events:
+                self.on_tray_event(tray.events.popleft())
+                if self._quitting:
+                    return
+        try:
+            self.after(200, self._poll_tray)
+        except Exception:
+            pass
 
     def _place_toast(self):
         pass
@@ -477,12 +539,31 @@ class App(tk.Tk):
             pass
 
     def on_close(self):
+        # The X button hides to the tray instead of exiting; use the tray menu
+        # 「退出程序」 (or quit_app) when you really want to stop.
+        self.hide_to_tray()
+
+    def quit_app(self):
+        if self._quitting:
+            return
+        if self._tray_hidden:
+            self.restore_from_tray()
+            try:
+                self.update_idletasks()
+            except Exception:
+                pass
         tp = self.timer_page
         if tp.is_active_run():
             if not confirm(self, "退出程序",
                            f"当前计时（{fmt(tp.total)}）还没有保存，退出后会丢失。仍然退出吗？",
                            "仍然退出", danger=True):
                 return
+        self._quitting = True
+        try:
+            if self.tray:
+                self.tray.stop()
+        except Exception:
+            pass
         try:
             self.focus_guard.stop()
         except Exception:
@@ -493,6 +574,15 @@ class App(tk.Tk):
         except Exception:
             pass
         self.destroy()
+
+    def destroy(self):
+        if self.tray is not None:
+            try:
+                self.tray.stop()
+            except Exception:
+                pass
+            self.tray = None
+        super().destroy()
 
 
 # pages call app.toast(...) which clashes with the Toast instance; expose as method
@@ -526,14 +616,25 @@ def _single_instance():
             if n:
                 buf = ctypes.create_unicode_buffer(n + 1)
                 user32.GetWindowTextW(hwnd, buf, n + 1)
-                if "公考计时器" in buf.value and user32.IsWindowVisible(hwnd):
-                    user32.ShowWindow(hwnd, 9)
-                    user32.SetForegroundWindow(hwnd)
+                if "公考计时器" in buf.value:
                     found.append(hwnd)
             return True
 
         user32.EnumWindows(proc(visit), None)
-        if not found:
+        if found:
+            try:
+                user32.FindWindowW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p]
+                user32.FindWindowW.restype = ctypes.c_void_p
+                user32.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint,
+                                                ctypes.c_size_t, ctypes.c_size_t]
+                tray = user32.FindWindowW(WINDOW_CLASS, None)
+                if tray:
+                    user32.PostMessageW(tray, TRAY_RESTORE, 0, 0)
+            except Exception:
+                pass
+            user32.ShowWindow(found[0], 9)
+            user32.SetForegroundWindow(found[0])
+        else:
             user32.MessageBoxW(None, "公考计时器已经在运行，请查看任务栏。",
                                "公考计时器", 0x40)
         return None

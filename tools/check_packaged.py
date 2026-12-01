@@ -41,7 +41,8 @@ if not hwnd:
     proc.terminate()
     raise SystemExit(2)
 print("hwnd", hwnd)
-time.sleep(2)
+# A forced theme switch shows a toast for ~3.5s; wait it out for clean shots.
+time.sleep(4.5 if os.environ.get("GKT_THEME") else 2)
 
 rect = ctypes.wintypes.RECT()
 ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect))
@@ -82,10 +83,14 @@ if ok != 1 or extrema[1] < 30:
 
 img.save(out)
 print("saved", out, img.size)
-ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)
-time.sleep(2)
+# Onefile spawns a child process; kill the whole tree or the hidden app keeps
+# the single-instance mutex (and its tray icon) alive.
 try:
-    proc.terminate()
+    subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                   capture_output=True, timeout=10)
 except Exception:
-    pass
+    try:
+        proc.terminate()
+    except Exception:
+        pass
 print("closed")
