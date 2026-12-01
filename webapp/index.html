@@ -3570,7 +3570,7 @@ async function downloadBlob(filename, content, type) {
   a.rel = 'noopener';
   document.body.appendChild(a);
   a.click();
-  window.setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 700);
+  window.setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 5000);
   return true;
 }
 async function exportJSON() {
@@ -3832,8 +3832,9 @@ function bindChrome() {
     }
     if (currentView !== 'timer') return;
     if (backdrop && !backdrop.hidden) return;
+    if (event.repeat) return;
     const tag = event.target?.tagName?.toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || tag === 'select' || event.target?.closest?.('button')) return;
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || event.target?.closest?.('button, a')) return;
     if (event.code === 'Space') {
       event.preventDefault();
       toggleTimer();
