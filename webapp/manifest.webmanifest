@@ -1,0 +1,50 @@
+{
+  "id": "./",
+  "name": "公考计时器 · 离线版",
+  "short_name": "公考计时",
+  "description": "行测、申论、公安分模块计时，记录每套用时和得分趋势。数据只保存在本机，可添加到主屏幕离线使用。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#0A0C11",
+  "theme_color": "#0D1016",
+  "categories": ["productivity", "education"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "开始计时",
+      "short_name": "计时",
+      "url": "./index.html#timer",
+      "description": "打开计时页"
+    },
+    {
+      "name": "查看记录",
+      "short_name": "记录",
+      "url": "./index.html#records",
+      "description": "打开套题记录与趋势"
+    }
+  ]
+}
