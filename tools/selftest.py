@@ -289,6 +289,54 @@ tp._preset_changed(0)
 app.update()
 check(len(tp.modules) == 6 and tp.btn_next.winfo_ismapped() == 1,
       "back to 行测 restores module rows and the next button")
+
+# ---------------------------------------------------------------- 学霸模式
+app.show_page("focus")
+app.update()
+fp = app.focus_page
+check(app.store.focus()["enabled"] is False, "focus mode is off by default")
+check(fp.toggle.value is False, "focus switch starts off")
+check(any(i["exe"] == "explorer.exe" for i in app.store.focus()["whitelist"]),
+      "default whitelist keeps the shell")
+
+fp.toggle.set(True, notify=True)
+app.update()
+check(app.store.focus()["enabled"] is True, "turning the switch on persists")
+check(app.focus_guard.active is False, "an idle timer stays unlocked")
+
+tp.start()
+app.update()
+check(app.focus_guard.active is True, "starting the clock locks the screen")
+check("锁定中" in tp.focus_chip.cget("text"), "timer page shows the lock state")
+tp.pause()
+app.update()
+check(app.focus_guard.active is False, "pause releases the lock")
+tp.resume()
+app.update()
+check(app.focus_guard.active is True, "resume locks again")
+
+fp.store.save_focus(whitelist=[{"name": "记事本", "exe": "notepad.exe", "path": ""}])
+fp.refresh()
+app.update()
+check("notepad.exe" in app.focus_guard.allowed(), "whitelist entries are honoured")
+check(app.focus_guard.allowed().isdisjoint({"chrome.exe", "steam.exe"}),
+      "unknown apps stay blocked")
+whl_rows = [w for w in fp.rows_box.winfo_children() if hasattr(w, "pack_propagate")]
+check(len([r for r in whl_rows if r.winfo_height() > 1]) >= 1, "whitelist row rendered")
+
+tp._stop()
+app.update()
+check(app.focus_guard.active is False, "stopping the clock releases the lock")
+fp.toggle.set(False, notify=True)
+app.update()
+check(app.store.focus()["enabled"] is False, "turning it off persists")
+
+from store import Store as _Store
+reloaded = _Store()
+check(reloaded.focus()["enabled"] is False
+      and any(i["exe"] == "notepad.exe" for i in reloaded.focus()["whitelist"]),
+      "focus settings survive a reload")
+check(reloaded.state["version"] == 3, "store version bumped for focus mode")
 app.withdraw()
 
 app.destroy()

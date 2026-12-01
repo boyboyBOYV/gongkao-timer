@@ -236,7 +236,7 @@ def sync_imports():
     """
     palette = PALETTES[MODE]
     for mod_name in ("widgets", "timer_page", "records_page", "settings_page",
-                     "gk_timer", "__main__"):
+                     "focus_page", "focus_guard", "gk_timer", "__main__"):
         mod = sys.modules.get(mod_name)
         if mod is None:
             continue

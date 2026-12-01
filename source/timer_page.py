@@ -7,8 +7,8 @@ import theme
 
 from theme import (
     ACCENT, AMBER, BG, BORDER, BORDER_SOFT, DANGER, FONT_MONO, INPUT, MINT,
-    MODULE_COLORS, S, SURFACE, SURFACE_2, SURFACE_3, TEXT, TEXT_DIM, TEXT_FAINT,
-    fmt, font,
+    MINT_BG, MODULE_COLORS, S, SURFACE, SURFACE_2, SURFACE_3, TEXT, TEXT_DIM,
+    TEXT_FAINT, fmt, font,
 )
 from store import PRESET_ORDER
 from widgets import (
@@ -332,7 +332,11 @@ class TimerPage(tk.Frame):
         tbody = total_card.body
         head = tk.Frame(tbody, bg=SURFACE)
         head.pack(fill="x")
-        label(head, "总用时", 13, TEXT, "bold").pack(side="left")
+        head_left = tk.Frame(head, bg=SURFACE)
+        head_left.pack(side="left")
+        label(head_left, "总用时", 13, TEXT, "bold").pack(side="left")
+        self.focus_chip = tk.Label(head_left, text="", bg=SURFACE_2, fg=TEXT_FAINT,
+                                   font=get_font(9), padx=S(8), pady=S(2))
         self.total_target_label = label(head, "", 9.5, TEXT_FAINT)
         self.total_target_label.pack(side="right")
         self.big = BigTimer(tbody, height=94)
@@ -526,12 +530,22 @@ class TimerPage(tk.Frame):
         self._started_at = time.time()
         self._last = time.perf_counter()
         self._refresh(force=True)
+        try:
+            self.app.focus_guard.start()
+        except Exception:
+            pass
+        self.app.refresh_focus_views()
 
     def pause(self):
         self._accumulate()
         self.running = False
         self.paused = True
+        try:
+            self.app.focus_guard.stop()
+        except Exception:
+            pass
         self._refresh(force=True)
+        self.app.refresh_focus_views()
 
     def resume(self):
         if not self.modules:
@@ -539,7 +553,12 @@ class TimerPage(tk.Frame):
         self._last = time.perf_counter()
         self.running = True
         self.paused = False
+        try:
+            self.app.focus_guard.start()
+        except Exception:
+            pass
         self._refresh(force=True)
+        self.app.refresh_focus_views()
 
     def toggle_start(self):
         if self.running:
@@ -589,11 +608,19 @@ class TimerPage(tk.Frame):
         self.running = False
         self.paused = False
         self._last = None
+        try:
+            self.app.focus_guard.stop()
+        except Exception:
+            pass
 
     def _reset_state(self, keep_name=True, silent=False):
         self.running = False
         self.paused = False
         self._last = None
+        try:
+            self.app.focus_guard.stop()
+        except Exception:
+            pass
         self.total = 0.0
         self.active = 0
         for m in self.modules:
@@ -755,6 +782,29 @@ class TimerPage(tk.Frame):
         preset = self.store.state.get("preset", "行测")
         title = f"{fmt(self.total)} · {preset}"
         self.app.set_title(title if self.total > 0 else "")
+        self._refresh_focus_note()
+
+    def _refresh_focus_note(self):
+        chip = getattr(self, "focus_chip", None)
+        if chip is None:
+            return
+        focus = self.store.focus()
+        guard = getattr(self.app, "focus_guard", None)
+        blocked = guard.blocked if guard else 0
+        if not focus.get("enabled"):
+            chip.pack_forget()
+            return
+        if self.running:
+            chip.configure(text=f"学霸模式 锁定中 · 挡回 {blocked} 次",
+                           bg=MINT_BG, fg=MINT)
+        elif self.paused:
+            chip.configure(text=f"学霸模式 已暂停 · 挡回 {blocked} 次",
+                           bg=SURFACE_2, fg=TEXT_DIM)
+        else:
+            chip.configure(text="学霸模式 已开启 · 开始后锁定",
+                           bg=SURFACE_2, fg=TEXT_DIM)
+        if not chip.winfo_manager():
+            chip.pack(side="left", padx=(S(10), 0))
 
     # ------------------------------------------------------------------ keyboard
     def key_toggle(self):

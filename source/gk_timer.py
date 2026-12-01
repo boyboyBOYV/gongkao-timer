@@ -56,6 +56,8 @@ _setup_dpi()
 
 from records_page import RecordsPage
 from settings_page import SettingsPage
+from focus_guard import FocusGuard
+from focus_page import FocusPage
 from store import Store, data_dir
 from theme import (
     ACCENT, BG, BORDER, HEADER, S, SURFACE, SURFACE_2, TEXT, TEXT_DIM, TEXT_FAINT,
@@ -111,8 +113,8 @@ class Header(tk.Frame):
         tk.Label(brand, text="分模块计时 · 套题曲线 · 全部存在本机", bg=HEADER, fg=TEXT_FAINT,
                  font=get_font(9), anchor="w").pack(anchor="w")
 
-        self.nav = Segmented(self, ["计时", "记录", "模块设置"], command=on_tab,
-                             index=initial, height=38, padx=20, font_size=12)
+        self.nav = Segmented(self, ["计时", "专注", "记录", "模块设置"], command=on_tab,
+                             index=initial, height=38, padx=18, font_size=12)
         self.nav.pack(side="right", padx=(0, S(20)))
         self.theme_btn = PillButton(self, "日间" if theme_mode == "dark" else "夜间",
                                     on_theme, "ghost", height=32, width=62,
@@ -165,6 +167,8 @@ class App(tk.Tk):
             pass
         self.store = Store()
         _boot_log("App: store ready")
+        self.hwnd = 0
+        self.focus_guard = FocusGuard(self)
         self.theme_mode = self.store.state.get("ui", {}).get("theme", "dark")
         if self.theme_mode not in ("dark", "light"):
             self.theme_mode = "dark"
@@ -194,8 +198,11 @@ class App(tk.Tk):
         _boot_log("App: records page")
         self.settings_page = SettingsPage(self.page_host, self)
         _boot_log("App: settings page")
+        self.focus_page = FocusPage(self.page_host, self)
+        _boot_log("App: focus page")
         self._pages = {
             "timer": self.timer_page,
+            "focus": self.focus_page,
             "records": self.records_page,
             "settings": self.settings_page,
         }
@@ -216,7 +223,8 @@ class App(tk.Tk):
         self.report_callback_exception = self._handle_exception
         self._bind_keys()
         start_page = os.environ.get("GKT_PAGE", "timer")
-        self.show_page(start_page if start_page in ("timer", "records", "settings") else "timer")
+        self.show_page(start_page if start_page in ("timer", "focus", "records", "settings")
+                       else "timer")
         _boot_log("App: ready")
         want_theme = os.environ.get("GKT_THEME", "")
         if want_theme in ("dark", "light") and want_theme != self.theme_mode:
@@ -271,6 +279,7 @@ class App(tk.Tk):
             return
         try:
             hwnd = ctypes.windll.user32.GetParent(self.winfo_id())
+            self.hwnd = hwnd
             val = ctypes.c_int(0 if self.theme_mode == "light" else 1)
             for attr in (20, 19):
                 ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, attr, ctypes.byref(val),
@@ -303,7 +312,7 @@ class App(tk.Tk):
 
     # ------------------------------------------------------------------ pages
     def _on_nav(self, idx):
-        self.show_page(["timer", "records", "settings"][idx])
+        self.show_page(["timer", "focus", "records", "settings"][idx])
 
     def toggle_theme(self):
         new_mode = "light" if self.theme_mode == "dark" else "dark"
@@ -317,18 +326,20 @@ class App(tk.Tk):
         self._apply_titlebar()
         self.timer_page._refresh(force=True)
         self.records_page.refresh(select_id=self.records_page.selected_id, keep=True)
+        self.focus_page.refresh()
         self.toast("已切换到日间模式" if new_mode == "light" else "已切换到夜间模式", "info")
 
     def show_page(self, name, remember=True):
         pages = getattr(self, "_pages", {
-            "timer": self.timer_page, "records": self.records_page,
-            "settings": self.settings_page,
+            "timer": self.timer_page, "focus": self.focus_page,
+            "records": self.records_page, "settings": self.settings_page,
         })
-        idx = {"timer": 0, "records": 1, "settings": 2}.get(name, 0)
+        order = {"timer": 0, "focus": 1, "records": 2, "settings": 3}
+        idx = order.get(name, 0)
         target = pages.get(name)
         if target is None:
             return
-        old_idx = {"timer": 0, "records": 1, "settings": 2}.get(self._page, 0)
+        old_idx = order.get(self._page, 0)
         old_page = pages.get(self._page)
         changed = name != self._page
         self._cancel_page_anim()
@@ -347,6 +358,8 @@ class App(tk.Tk):
             self.records_page.on_show()
         elif name == "settings":
             self.settings_page.sync_from_store()
+        elif name == "focus":
+            self.focus_page.refresh()
         elif name == "timer":
             self.timer_page._refresh(force=True)
         if remember:
@@ -410,6 +423,16 @@ class App(tk.Tk):
     def toast(self, text, kind="info"):
         self.toaster.show(text, kind)
 
+    def refresh_focus_views(self):
+        try:
+            self.focus_page.refresh()
+        except Exception:
+            pass
+        try:
+            self.timer_page._refresh_focus_note()
+        except Exception:
+            pass
+
     def set_title(self, timer_text=""):
         title = f"{timer_text} · 公考计时器" if timer_text else APP_TITLE
         if self.title() != title:
@@ -460,6 +483,10 @@ class App(tk.Tk):
                            f"当前计时（{fmt(tp.total)}）还没有保存，退出后会丢失。仍然退出吗？",
                            "仍然退出", danger=True):
                 return
+        try:
+            self.focus_guard.stop()
+        except Exception:
+            pass
         try:
             self.store.state.setdefault("ui", {})["geometry"] = self.geometry()
             self.store.save()

@@ -24,6 +24,9 @@ data = sys.argv[3] if len(sys.argv) > 3 else tempfile.mkdtemp(prefix="gkt_pack_"
 
 env = os.environ.copy()
 env["GKT_DATA_DIR"] = data
+for key in ("GKT_PAGE", "GKT_THEME"):
+    if os.environ.get(key):
+        env[key] = os.environ[key]
 proc = subprocess.Popen([exe], env=env)
 print("pid", proc.pid, "data", data)
 hwnd = 0

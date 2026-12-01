@@ -61,13 +61,48 @@ def data_dir() -> str:
 def _default_state():
     preset = PRESETS["行测"]
     return {
-        "version": 2,
+        "version": 3,
         "preset": "行测",
         "total_target_min": preset["total_min"],
         "modules": copy.deepcopy(preset["modules"]),
         "runs": [],
         "ui": {"theme": "dark"},
+        "focus": {"enabled": False, "whitelist": copy.deepcopy(DEFAULT_WHITELIST),
+                  "blocked": 0},
     }
+
+
+# 学霸模式默认白名单：只放系统外壳，避免开启后连任务栏都点不动。
+DEFAULT_WHITELIST = [
+    {"name": "资源管理器", "exe": "explorer.exe", "path": ""},
+]
+
+
+def _clean_focus(raw):
+    focus = {"enabled": False, "whitelist": copy.deepcopy(DEFAULT_WHITELIST), "blocked": 0}
+    if not isinstance(raw, dict):
+        return focus
+    focus["enabled"] = bool(raw.get("enabled", False))
+    try:
+        focus["blocked"] = max(0, int(raw.get("blocked", 0)))
+    except Exception:
+        focus["blocked"] = 0
+    items = []
+    for item in raw.get("whitelist", []) if isinstance(raw.get("whitelist"), list) else []:
+        if not isinstance(item, dict):
+            continue
+        exe = os.path.basename(str(item.get("exe", "")).strip()).lower()
+        if not exe or "/" in exe or "\\" in exe:
+            continue
+        name = str(item.get("name", "")).strip()[:40] or exe[:-4]
+        path = str(item.get("path", ""))[:260]
+        if any(i["exe"] == exe for i in items):
+            continue
+        items.append({"name": name, "exe": exe, "path": path})
+        if len(items) >= 50:
+            break
+    focus["whitelist"] = items
+    return focus
 
 
 def _clean_modules(raw, fallback):
@@ -172,6 +207,7 @@ class Store:
         fallback = PRESETS.get(self.state["preset"], PRESETS["行测"])["modules"]
         self.state["modules"] = _clean_modules(raw.get("modules"), fallback)
         self.state["runs"] = _clean_runs(raw.get("runs"))
+        self.state["focus"] = _clean_focus(raw.get("focus"))
         ui = raw.get("ui")
         self.state["ui"] = ui if isinstance(ui, dict) else {}
 
@@ -259,6 +295,24 @@ class Store:
     def clear_runs(self):
         self.state["runs"] = []
         self.save()
+
+    # ---------------------------------------------------------- focus mode
+    def focus(self):
+        return self.state.setdefault("focus", _clean_focus(None))
+
+    def save_focus(self, enabled=None, whitelist=None, blocked=None):
+        focus = self.focus()
+        if enabled is not None:
+            focus["enabled"] = bool(enabled)
+        if whitelist is not None:
+            focus["whitelist"] = _clean_focus({"whitelist": whitelist})["whitelist"]
+        if blocked is not None:
+            focus["blocked"] = max(0, int(blocked))
+        self.save()
+        return focus
+
+    def reset_whitelist(self):
+        return self.save_focus(whitelist=copy.deepcopy(DEFAULT_WHITELIST), blocked=0)
 
     def get_run(self, run_id):
         for r in self.state["runs"]:

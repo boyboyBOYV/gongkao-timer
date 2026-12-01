@@ -204,11 +204,11 @@ class SettingsPage(tk.Frame):
         label(dbody, "使用提示", 10, TEXT_DIM, "bold", anchor="w").pack(fill="x", pady=(0, S(6)))
         tips = [
             "开考前先给这套题命名，结束后点「结束并保存」。",
-            "计时页每套从第 1 段开始，按顺序点「下一模块」推进。",
+            "计时页每套从第 1 段开始；开始后点任意科目行可直接跳过去。",
             "记录页点图例，可把单个模块的曲线叠加到趋势图。",
             "记录页「编辑数据」可修正每块用时并补录得分。",
             "公安卷不分模块：整卷一条计时，只录一个总分即可。",
-            "修改模块目标只影响之后开始的套题，历史不变。",
+            "「专注」页的学霸模式可在计时中挡回白名单外的程序。",
         ]
         for t in tips:
             row = tk.Frame(dbody, bg=SURFACE)
@@ -217,7 +217,7 @@ class SettingsPage(tk.Frame):
             tk.Label(row, text=t, bg=SURFACE, fg=TEXT_FAINT, font=get_font(9.3),
                      anchor="w", justify="left", wraplength=S(380)).pack(side="left", fill="x",
                                                                         padx=(S(6), 0))
-        label(dbody, "公考计时器 · 本地版 v1.5", 9, theme.C("VERSION_TEXT")).pack(side="bottom", anchor="w",
+        label(dbody, "公考计时器 · 本地版 v1.6", 9, theme.C("VERSION_TEXT")).pack(side="bottom", anchor="w",
                                                                   pady=(S(10), 0))
 
     # ------------------------------------------------------------------ sync / rows

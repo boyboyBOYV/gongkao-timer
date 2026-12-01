@@ -1,10 +1,12 @@
-# 公考计时器 · 本地版（v1.5）
+# 公考计时器 · 本地版（v1.6）
 
-纯本地运行的考公刷题计时器：分模块计时、套题命名、历史用时/得分折线、日间/夜间主题。
+纯本地运行的考公刷题计时器：分模块计时、套题命名、历史用时/得分折线、日间/夜间主题，以及计时中挡回其他程序的「学霸模式」。
 内置行测、申论、公安三种模板，其中公安卷不分模块、整卷一条计时。
 不联网、不注册、不上传数据。
 
 ![计时页](docs/screenshots/timer-light.png)
+
+![专注页 · 学霸模式](docs/screenshots/focus-light.png)
 
 ![公安整卷计时](docs/screenshots/police-timer.png)
 
@@ -12,8 +14,8 @@
 
 到 [Releases](../../releases) 下载：
 
-- `gongkao-timer-v1.5-onefile.exe`：单文件版（就是「公考计时器-单文件版」），双击就跑，适合直接放桌面。
-- `gongkao-timer-v1.5-portable.zip`：快速版，解压后运行 `公考计时器\公考计时器.exe`，启动更快；整个文件夹要一起保留。
+- `gongkao-timer-v1.6-onefile.exe`：单文件版（就是「公考计时器-单文件版」），双击就跑，适合直接放桌面。
+- `gongkao-timer-v1.6-portable.zip`：快速版，解压后运行 `公考计时器\公考计时器.exe`，启动更快；整个文件夹要一起保留。
 
 程序不写注册表，数据只存在 `%APPDATA%\GongkaoTimer\data.json`，删掉这个文件就恢复初始状态。
 
@@ -28,10 +30,18 @@ python source\gk_timer.py
 
 数据保存在 `%APPDATA%\GongkaoTimer\data.json`；删除该文件即可恢复初始状态。
 
-## v1.5 功能
+## v1.6 功能
+
+- 新增「专注」页：学霸模式开关、白名单管理、本次/累计挡回次数，一处集中管理。
+- 开启学霸模式后，计时运行期间白名单以外的前台窗口会被最小化，并立即把计时器拉回前台；只最小化窗口，不结束任何进程，不会丢未保存的内容。
+- 白名单可点「+ 添加程序」选择任意 `.exe`，最多 50 个，默认只放行资源管理器；任务栏、开始菜单、输入法、UAC 弹窗属于系统外壳，始终放行。
+- 暂停、结束、重置会立刻解除锁定；计时页「总用时」标题旁显示「学霸模式 锁定中 · 挡回 N 次」，暂停后变为「已暂停」。
+- 全屏独占（DirectX）的游戏可能挡不住；控制台窗口按窗口所属的宿主进程判断，把 `cmd.exe` 加进白名单可能不生效。
+
+## v1.5 功能（保留）
 
 - 计时进行中点任意科目行即可直接跳过去（上一段的用时自动结清），也可以点「下一模块」顺序推进。
-- 新增「公安」模板：单模块整卷计时（默认 120 分钟），计时页不出现「下一模块」，记录与趋势按整卷一条处理。
+- 「公安」模板：单模块整卷计时（默认 120 分钟），计时页不出现「下一模块」，记录与趋势按整卷一条处理。
 - 三种模板可在计时页一键切换；小时/分钟/秒目标都可逐块调整，记录页可修正实际用时。
 - 记录页筛选与折线支持「全部 / 行测 / 申论 / 公安」；单模块记录只画总用时（或总分）一条曲线。
 - 页面切换为新旧两页联动的横移动画（约 0.24 秒）；模块行、按钮、导航胶囊、进度条和 Toast 都有 eased 过渡。
@@ -42,6 +52,10 @@ python source\gk_timer.py
 - 套题命名、分模块/总用时、CSV 导出（含总分和每块得分）、重命名/删除、单实例运行。
 
 ## 截图
+
+| 计时页（学霸模式锁定） | 专注页（夜间） |
+| --- | --- |
+| ![锁定](docs/screenshots/focus-lock.png) | ![专注夜间](docs/screenshots/focus-dark.png) |
 
 | 记录页（日间） | 设置页（日间） |
 | --- | --- |
@@ -58,9 +72,10 @@ python tools\selftest.py
 python tools\check_animations.py
 python tools\check_drag_events.py
 python tools\check_dialogs.py
+python tools\check_focus_guard.py
 ```
 
-`selftest.py` 覆盖数据、计时、保存、记录、主题、点击切科目、禁止拖动、得分与得分图表，以及公安整卷模板；`check_animations.py` 验证联动切页、导航动画、主题/页头 hover 和最小化/恢复；`check_drag_events.py` 验证计时页拖动不会改变顺序；`check_dialogs.py` 验证目标编辑（含公安整卷）和记录数据编辑弹窗的解析与保存；`check_preview_police.py` 生成公安模板演示截图。
+`selftest.py` 覆盖数据、计时、保存、记录、主题、点击切科目、禁止拖动、得分与得分图表、公安整卷模板，以及学霸模式的开关、白名单、暂停解除与持久化；`check_animations.py` 验证联动切页、导航动画、主题/页头 hover 和最小化/恢复；`check_drag_events.py` 验证计时页拖动不会改变顺序；`check_dialogs.py` 验证目标编辑（含公安整卷）和记录数据编辑弹窗的解析与保存；`check_focus_guard.py` 用真实 Win32 窗口验证白名单外窗口会被最小化、白名单内不会；`check_preview_police.py` 与 `check_preview_focus.py` 生成演示截图。
 
 ## 打包（PyInstaller）
 
@@ -69,6 +84,12 @@ python tools\check_dialogs.py
 ```powershell
 $proj = "<项目根>"
 $py = "<Python 3.13 路径>\python.exe"
+& $proj\build_exe.ps1 -Python $py
+```
+
+脚本会先生成单文件版 `dist_v16\公考计时器.exe`，再生成快速版 `dist_fast_v16\公考计时器\`。也可以手动执行：
+
+```powershell
 $base = & $py -c "import sys; print(sys.base_prefix)"
 $tcl = Join-Path $base "tcl\tcl8.6"
 $tk = Join-Path $base "tcl\tk8.6"
@@ -79,17 +100,17 @@ $tk = Join-Path $base "tcl\tk8.6"
   --manifest "$proj\app.manifest" `
   --add-data "$proj\app_icon.ico;." `
   --add-data "$tcl;tcl/tcl8.6" --add-data "$tk;tcl/tk8.6" `
-  --distpath "$proj\dist_v15" --workpath "$proj\build_v15" `
-  --specpath "$proj\build_v15" "$proj\source\gk_timer.py"
+  --distpath "$proj\dist_v16" --workpath "$proj\build_v16" `
+  --specpath "$proj\build_v16" "$proj\source\gk_timer.py"
 
 # 快速版（onedir，启动更快，推荐交付）
 & $py -m PyInstaller --noconfirm --clean --onedir --windowed `
   --name "公考计时器" --icon "$proj\app_icon.ico" `
   --manifest "$proj\app.manifest" `
   --add-data "$proj\app_icon.ico;." `
-  --add-data "$tcl;tcl\tcl8.6" --add-data "$tk;tcl\tk8.6" `
-  --distpath "$proj\dist_fast_v15" --workpath "$proj\build_fast_v15" `
-  --specpath "$proj\build_fast_v15" "$proj\source\gk_timer.py"
+  --add-data "$tcl;tcl/tcl8.6" --add-data "$tk;tcl/tk8.6" `
+  --distpath "$proj\dist_fast_v16" --workpath "$proj\build_fast_v16" `
+  --specpath "$proj\build_fast_v16" "$proj\source\gk_timer.py"
 ```
 
 打包后的快速版必须保留整个 `公考计时器` 文件夹（含 `_internal`），不能只移动 exe。
@@ -100,9 +121,11 @@ $tk = Join-Path $base "tcl\tk8.6"
 source\
   gk_timer.py     入口、窗口、页头、页面切换、主题初始化
   timer_page.py   计时页：模块、顺序计时、公安整卷模式、目标编辑、开始/暂停/结束
+  focus_page.py   专注页：学霸模式开关、白名单、拦截统计
+  focus_guard.py  学霸模式的前台窗口检测与最小化（Win32，只挡不杀）
   records_page.py 记录页：折线图、套题明细、用时/得分编辑、CSV
   settings_page.py 设置页：模板、模块编辑、数据工具
-  widgets.py      自绘控件：按钮、输入框、卡片、折线图等
+  widgets.py      自绘控件：按钮、开关、输入框、卡片、折线图等
   theme.py        日/夜色板与运行时换色
   store.py        本地 JSON 读写
 app.manifest      Windows DPI 感知清单（避免打包版右侧被裁）
@@ -113,20 +136,21 @@ tools\
   check_animations.py 页面动效/最小化冒烟测试
   check_drag_events.py 拖拽事件冒烟测试
   check_dialogs.py 目标与记录编辑弹窗测试
+  check_focus_guard.py 学霸模式真实窗口拦截测试
   check_preview_police.py 公安模板演示数据与截图
+  check_preview_focus.py 专注页演示截图
   check_packaged.py 已打包 exe 的窗口截图冒烟测试
 ```
 
 ## 数据字段
 
-`data.json` 顶层包含 `preset`、`total_target_min`、`modules`、`runs`、`ui`。
+`data.json` 顶层包含 `preset`、`total_target_min`、`modules`、`runs`、`ui`、`focus`，`version` 为 3。
 `preset` 可为 `行测` / `申论` / `公安`；公安只有 1 个模块 `公安专业科目`，且 `total_target_min` 与该模块目标一致。
 每条 `runs` 记录包含 `name`、`preset`、`date`、`total`、`modules`（每段 `name/seconds/target/score`）。
 `score` 可为 `None`（未录分）；`total` 在编辑实际用时后按模块用时重新求和。
 `ui.theme` 为 `dark` 或 `light`。
+`focus` 为 `{enabled, whitelist, blocked}`：白名单条目是 `{name, exe, path}`，`exe` 按小写文件名匹配；`blocked` 是累计挡回次数。
 
 ## 说明
 
 个人备考自用项目，代码可自由参考；转载或二次分发请注明出处（boyboyBOYV）。
-
-

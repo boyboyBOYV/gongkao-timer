@@ -1224,3 +1224,68 @@ def ask_text(parent, title, message, initial=""):
 def confirm(parent, title, message, ok_text="确定", danger=False):
     return bool(TextDialog(parent, title, message, ok_text=ok_text, danger=danger,
                            with_entry=False).result)
+
+
+class ToggleSwitch(tk.Canvas):
+    """iOS-style on/off switch with a short eased slide."""
+
+    def __init__(self, master, value=False, command=None, width=54, height=28,
+                 parent_bg=None, **kw):
+        pb = parent_bg or _parent_bg(master)
+        super().__init__(master, bg=pb, width=S(width), height=S(height),
+                         highlightthickness=0, bd=0, **kw)
+        self.value = bool(value)
+        self.command = command
+        self._t = 1.0 if self.value else 0.0
+        self._from = self._t
+        self._start = 0.0
+        self._job = None
+        self.configure(cursor="hand2")
+        self.bind("<Button-1>", self._click)
+        self.bind("<Configure>", lambda e: self._render())
+        self._render()
+
+    def set(self, value, notify=False):
+        value = bool(value)
+        if value == self.value:
+            self._render()
+            return
+        self.value = value
+        self._from = self._t
+        self._start = time.perf_counter()
+        if self._job is None:
+            self._job = self.after(16, self._step)
+        if notify and self.command:
+            self.command(self.value)
+
+    def _click(self, _):
+        self.set(not self.value, notify=True)
+
+    def _step(self):
+        if not self.winfo_exists():
+            self._job = None
+            return
+        ratio = min(1.0, (time.perf_counter() - self._start) / 0.18)
+        target = 1.0 if self.value else 0.0
+        self._t = self._from + (target - self._from) * ease_out_cubic(ratio)
+        self._render()
+        if ratio < 1.0:
+            self._job = self.after(16, self._step)
+        else:
+            self._t = target
+            self._job = None
+            self._render()
+
+    def _render(self):
+        w, h = self.winfo_width(), self.winfo_height()
+        if w < 10:
+            return
+        self.delete("all")
+        track = blend(theme.C("TRACK"), theme.C("ACCENT"), self._t)
+        round_rect(self, 1, 1, w - 1, h - 1, (h - 2) / 2, track, outline=None)
+        knob_r = (h - S(8)) / 2
+        x = S(4) + knob_r + (w - S(8) - 2 * knob_r) * self._t
+        cy = h / 2
+        self.create_oval(x - knob_r, cy - knob_r, x + knob_r, cy + knob_r,
+                         fill=theme.C("WHITE"), outline="")
+
