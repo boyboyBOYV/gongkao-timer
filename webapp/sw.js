@@ -1,5 +1,5 @@
 /* 公考计时器离线版 service worker：缓存应用外壳，断网也能打开。 */
-const CACHE = 'gkt-web-v1.0.1';
+const CACHE = 'gkt-web-v1.0.2';
 const ASSETS = [
   './',
   './index.html',
@@ -59,4 +59,5 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
 

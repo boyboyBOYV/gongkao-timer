@@ -1,9 +1,26 @@
-# 公考计时器 · 本地版（v1.7）
+# 公考计时器 · Windows 本地版 v1.7 + 离线网页版
 
 纯本地运行的考公刷题计时器：分模块计时、套题命名、历史用时/得分折线、日间/夜间主题，以及计时中挡回其他程序的「学霸模式」。
 关闭窗口（点右上角 X）不会退出，而是收进系统托盘继续计时；右键托盘图标可显示或退出。
 内置行测、申论、公安三种模板，其中公安卷不分模块、整卷一条计时。
 不联网、不注册、不上传数据。
+
+## 网页版（iPhone / 离线）
+
+在线地址：[boyboyboyv.github.io/gongkao-timer](https://boyboyboyv.github.io/gongkao-timer/)
+
+用 iPhone Safari 打开，点「分享 → 添加到主屏幕」。首次联网加载完成后，断网也能打开并继续计时；数据只保存在本机浏览器。
+
+![网页版计时页 · iPhone](docs/screenshots/web-timer-mobile.png)
+
+![网页版记录页 · iPhone](docs/screenshots/web-records-mobile.png)
+
+- 网页版已复刻三套模板、分模块计时、套题记录 / 用时与得分趋势、模块设置。
+- 网页版不能拦截其他 App，专注页改为记录离开次数和时长；真正限制请用 iOS「屏幕使用时间 / 专注模式」。
+- 数据与电脑版互通：设置页导出 JSON 可导入电脑版；电脑版 `%APPDATA%\GongkaoTimer\data.json` 可导入网页版。
+- 源码在 `webapp/`，构建 `python tools\build_web.py`，静态文件发布在 `gh-pages` 分支。
+
+## Windows 桌面版
 
 ![计时页](docs/screenshots/timer-light.png)
 
