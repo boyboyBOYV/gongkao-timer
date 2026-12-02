@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0D1016" id="themeColorMeta">
+  <meta name="theme-color" content="#141210" id="themeColorMeta">
   <meta name="color-scheme" content="dark light">
   <meta name="description" content="5ive的考公计时器离线网页版：行测、申论、公安分模块计时，套题记录与得分趋势，数据只存在本机，可添加到主屏幕离线使用。">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,17 +24,14 @@
     <div class="header-inner">
       <a class="brand" href="#timer" data-view-link="timer" aria-label="5ive的考公计时器首页">
         <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true">
-          <circle cx="20" cy="20" r="19" fill="var(--accent-soft)" stroke="var(--border)" stroke-width="1"/>
-          <circle cx="20" cy="20" r="11.5" fill="none" stroke="var(--track)" stroke-width="3.2"/>
-          <circle cx="20" cy="20" r="11.5" fill="none" stroke="var(--accent)" stroke-width="3.2"
-                  stroke-dasharray="54 18" stroke-linecap="round" transform="rotate(-38 20 20)"/>
-          <line x1="20" y1="20" x2="14.8" y2="13.8" stroke="var(--text)" stroke-width="2.2" stroke-linecap="round"/>
-          <line x1="20" y1="20" x2="26.4" y2="17.2" stroke="var(--mint)" stroke-width="2.2" stroke-linecap="round"/>
-          <circle cx="20" cy="20" r="2.3" fill="var(--amber)"/>
+          <rect x=".5" y=".5" width="39" height="39" fill="var(--accent)"/>
+          <text x="20" y="27" text-anchor="middle" fill="var(--accent-ink)"
+                font-size="25" font-weight="700">5</text>
+          <rect x="7" y="33" width="26" height="1" fill="var(--accent-ink)" opacity=".65"/>
         </svg>
         <span class="brand-copy">
           <span class="brand-title">5ive的考公计时器</span>
-          <span class="brand-sub">分模块计时 · 套题曲线 · 全部存在本机</span>
+          <span class="brand-sub">分模块计时　套题曲线　全部存在本机</span>
         </span>
       </a>
 
@@ -101,7 +98,7 @@
   <input type="file" id="importFile" accept=".json,application/json" hidden>
 
   <noscript>
-    <div style="padding:24px;color:#E8EDF5">需要开启 JavaScript 才能使用 5ive的考公计时器。</div>
+    <div style="padding:24px;color:var(--text);background:var(--bg)">需要开启 JavaScript 才能使用 5ive的考公计时器。</div>
   </noscript>
 
   <script>
