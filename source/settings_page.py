@@ -73,13 +73,13 @@ class TargetPreview(tk.Canvas):
         total = sum(max(0.0, i.get("target_min", 0)) for i in self.items)
         if not total:
             return
-        gap = S(2)
+        gap = S(3)
         usable = w - gap * (len(self.items) - 1)
         x = 0
         for i, item in enumerate(self.items):
             seg = max(S(3), usable * (max(0.0, item.get("target_min", 0)) / total))
             seg = min(seg, w - x)
-            round_rect(self, x, 0, x + seg, h, S(4), item["color"], outline="")
+            round_rect(self, x, 0, x + seg, h, min(S(8), h / 2), item["color"], outline="")
             if seg > S(34):
                 label = f"{int(item['target_min']) if float(item['target_min']).is_integer() else item['target_min']}"
                 ink = theme.C("BG") if theme.MODE == "dark" else theme.C("WHITE")
