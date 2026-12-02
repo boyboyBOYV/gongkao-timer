@@ -78,7 +78,7 @@
 
   /* chrome */
   --shadow: 0 32px 80px -40px rgba(5, 4, 3, .92);
-  --shadow-soft: none;
+  --shadow-soft: 0 2px 3px rgba(5, 4, 3, .16), 0 18px 40px -30px rgba(5, 4, 3, .72);
   --overlay: rgba(10, 8, 6, .74);
   --focus-ring: 0 0 0 2px #C03222;
   --disabled-bg: #201B16;
@@ -92,10 +92,12 @@
   --font-mono: "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
 
   /* shape */
-  --radius: 0px;
-  --radius-sm: 0px;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+  --card-pad: 20px;
   --rule-hair: 1px;
-  --rule-bar: 3px;
+  --rule-bar: 2px;
 }
 
 [data-theme="light"] {
@@ -151,7 +153,7 @@
   --m7: #2B2620;
 
   --shadow: 0 32px 80px -44px rgba(28, 24, 19, .55);
-  --shadow-soft: none;
+  --shadow-soft: 0 1px 2px rgba(28, 24, 19, .05), 0 18px 44px -32px rgba(28, 24, 19, .30);
   --overlay: rgba(28, 24, 19, .42);
   --focus-ring: 0 0 0 2px #B02418;
   --disabled-bg: #F1EADF;
@@ -161,7 +163,7 @@
 /* Hallmark · shape: app screen · genre: editorial · theme: Manifesto (deal 2/3, seed prompt-e3c7·203ae8fb·2026-12-02·r0) · redesign: full
  * nav: kept · signature: the total timer set as a broadsheet figure over one red rule · states: running, paused, stopped, over target, empty, saved, dirty
  * axes: dark/display-condensed/warm · posture: committed · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H5 E4 S4 R5 V4 · weakest: E, the first pass still boxed every section; replaced the card shells with hairline rules and one heavy bar */
+/* Hallmark · pre-emit critique: P5 H5 E4 S4 R5 V4 · weakest: E, the first pass read the zero-radius rule too literally; the second pass wraps the same paper, red rule and display figures in soft sheets and pill controls */
 
 *,
 *::before,
@@ -1390,6 +1392,125 @@ input:focus-visible,
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
+/* ============================================================ soft paper pass
+   The editorial bones stay: warm stock, red seal, condensed figures. The
+   carcass softens: rounded sheets, controls and rows, lighter rules, and
+   one restrained shadow instead of razor-cornered boxes. */
+
+.app-header { border-bottom: 1px solid var(--border); }
+
+.nav {
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 4px;
+  gap: 2px;
+}
+.nav-link {
+  height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+}
+.nav-link:hover { background: var(--surface-2); }
+.nav-link[aria-current="page"] { box-shadow: none; background: var(--accent-soft); }
+.nav-dot { border-radius: 50%; }
+
+.icon-btn { border-radius: 10px; border-color: var(--border-soft); }
+.live-chip { border-radius: var(--radius-pill); }
+.live-dot { border-radius: 50%; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-top: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  padding-left: var(--card-pad);
+  padding-right: var(--card-pad);
+}
+.total-card, .template-card, .focus-hero { border-top: 2px solid var(--accent); }
+.data-card { border-top: 2px solid var(--rule-strong); }
+
+.timer-grid { row-gap: 8px; }
+.records-grid, .settings-grid, .focus-grid { row-gap: 12px; }
+
+@media (min-width: 961px) {
+  .timer-grid { row-gap: 4px; }
+}
+
+.btn { border-radius: var(--radius-sm); }
+.input { border-radius: var(--radius-sm); }
+.seg {
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-color: var(--border-soft);
+  padding: 4px;
+  gap: 2px;
+}
+.seg button {
+  border-right: 0;
+  border-radius: 8px;
+}
+.seg button[aria-pressed="true"] { border-radius: 8px; }
+.chip { border-radius: var(--radius-pill); }
+.chip-dot { border-radius: 50%; }
+.switch { border-radius: var(--radius-pill); }
+.switch::after { border-radius: 50%; }
+
+.module-list { gap: 4px; }
+.module-row {
+  border-bottom: 0;
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+}
+.module-row.is-active { border-left-color: var(--accent); }
+.module-dot, .dist-dot, .detail-dot, .edit-dot, .e-dot,
+.status-dot, .toast .t-dot { border-radius: 50%; }
+.legend-chip { border-radius: var(--radius-pill); }
+.legend-chip .lg-dot { border-radius: 50%; }
+.module-pill { border-radius: var(--radius-pill); padding: 0 4px; }
+.module-bar, .dist-bar, .detail-bar { border-radius: 2px; overflow: hidden; }
+.module-bar > i, .dist-bar > i, .detail-bar > i { border-radius: inherit; }
+.progress, .progress > i { border-radius: 2px; }
+
+.storage-box, .install-panel, .callout { border-radius: 12px; border-left-width: 3px; }
+.edit-total { border-radius: 10px; }
+.target-preview { border-radius: 10px; }
+
+.install-banner { border-radius: 12px; border-left-width: 3px; }
+.toast { border-radius: 12px; box-shadow: var(--shadow-soft); }
+.modal { border-radius: var(--radius); border-top-width: 2px; box-shadow: var(--shadow); }
+
+.timer-actions {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  padding: 12px var(--card-pad);
+}
+
+@media (max-width: 960px) {
+  :root { --card-pad: 14px; }
+  .nav { border: 1px solid var(--border-soft); border-radius: 14px; padding: 4px; }
+  .nav-link { height: 36px; border-radius: 10px; }
+  .timer-grid, .records-grid, .settings-grid, .focus-grid { row-gap: 12px; }
+  .timer-actions {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    box-shadow: none;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 520px) {
+  :root { --card-pad: 12px; }
+}
+
   </style>
 </head>
 <body>
@@ -1397,7 +1518,7 @@ input:focus-visible,
     <div class="header-inner">
       <a class="brand" href="#timer" data-view-link="timer" aria-label="5ive的考公计时器首页">
         <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true">
-          <rect x=".5" y=".5" width="39" height="39" fill="var(--accent)"/>
+          <rect x=".5" y=".5" width="39" height="39" rx="6" fill="var(--accent)"/>
           <text x="20" y="27" text-anchor="middle" fill="var(--accent-ink)"
                 font-size="25" font-weight="700">5</text>
           <rect x="7" y="33" width="26" height="1" fill="var(--accent-ink)" opacity=".65"/>
@@ -3480,7 +3601,7 @@ function renderSettings() {
             <p>${installed ? '从主屏幕图标打开时，即使断网也能使用。' : '添加后可以像 App 一样全屏打开，并且离线可用。'}</p>
             <button class="btn btn-soft btn-sm" type="button" id="installBtn">${ICONS.install}${installed ? '查看说明' : '安装说明'}</button>
           </div>
-          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.1 · 与桌面版 v1.8 数据格式互通<br>${storageText}</div>
+          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.1.2 · 与桌面版 v1.8 数据格式互通<br>${storageText}</div>
         </section>
       </div>
     </div>`;
