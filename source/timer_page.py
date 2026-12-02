@@ -6,7 +6,7 @@ import uuid
 import theme
 
 from theme import (
-    ACCENT, AMBER, BG, BORDER, BORDER_SOFT, DANGER, FONT_MONO, INPUT, MINT,
+    ACCENT, AMBER, BG, BORDER, BORDER_SOFT, DANGER, FONT_DISPLAY, FONT_MONO, INPUT, MINT,
     MINT_BG, MODULE_COLORS, S, SURFACE, SURFACE_2, SURFACE_3, TEXT, TEXT_DIM,
     TEXT_FAINT, fmt, font,
 )
@@ -45,16 +45,16 @@ class BigTimer(tk.Canvas):
         if w < 40:
             return
         self.delete("all")
-        size = 58
-        f = get_font(size, "bold", FONT_MONO)
-        while size > 26 and f.measure(self.text) > w - S(20):
+        size = 68
+        f = get_font(size, "bold", FONT_DISPLAY)
+        while size > 30 and f.measure(self.text) > w - S(8):
             size -= 2
-            f = get_font(size, "bold", FONT_MONO)
-        self.create_text(w / 2, h / 2 - S(2), text=self.text, fill=self.color, font=f, anchor="center")
+            f = get_font(size, "bold", FONT_DISPLAY)
+        self.create_text(S(2), h / 2 - S(2), text=self.text, fill=self.color, font=f, anchor="w")
 
 
 class MiniBar(tk.Canvas):
-    def __init__(self, master, fill=None, height=8):
+    def __init__(self, master, fill=None, height=4):
         fill = fill or theme.C("SURFACE")
         super().__init__(master, bg=fill, height=S(height), highlightthickness=0, bd=0)
         self.ratio = 0.0
@@ -72,10 +72,11 @@ class MiniBar(tk.Canvas):
         if w < 4:
             return
         self.delete("all")
-        round_rect(self, 0, 0, w, h, h / 2, theme.C("TRACK"))
+        self.create_rectangle(0, 0, w, h, fill=theme.C("TRACK"), outline="")
         r = max(0.0, min(1.0, self.ratio))
         if r > 0:
-            round_rect(self, 0, 0, max(h, w * r), h, h / 2, AMBER if self.over else ACCENT)
+            self.create_rectangle(0, 0, max(S(4), w * r), h,
+                                  fill=AMBER if self.over else ACCENT, outline="")
 
 
 class TargetTimeDialog(tk.Toplevel):
@@ -307,16 +308,20 @@ class TimerPage(tk.Frame):
         # ---------------- action bar
         self.action_bar = bar = tk.Frame(left, bg=BG)
         bar.grid(row=4, column=0, sticky="ew", pady=(S(12), 0))
-        self.btn_start = PillButton(bar, "开始计时", self.toggle_start, "primary",
+        tm_rule = tk.Frame(bar, bg=TEXT, height=S(3))
+        tm_rule.pack(fill="x", pady=(0, S(10)))
+        self.action_row = row = tk.Frame(bar, bg=BG)
+        row.pack(fill="x")
+        self.btn_start = PillButton(row, "开始计时", self.toggle_start, "primary",
                                     height=46, width=120, font_size=13)
         self.btn_start.pack(side="left")
-        self.btn_next = PillButton(bar, "下一模块  →", self.next_module, "soft",
+        self.btn_next = PillButton(row, "下一模块  →", self.next_module, "soft",
                                    height=46, width=116, font_size=12)
         self.btn_next.pack(side="left", padx=(S(10), 0))
-        self.btn_finish = PillButton(bar, "结束并保存", self.finish, "mint",
+        self.btn_finish = PillButton(row, "结束并保存", self.finish, "mint",
                                      height=46, width=118, font_size=12)
         self.btn_finish.pack(side="right")
-        self.btn_reset = PillButton(bar, "重置", self.reset_clicked, "plain",
+        self.btn_reset = PillButton(row, "重置", self.reset_clicked, "plain",
                                     height=46, width=74, font_size=12)
         self.btn_reset.pack(side="right", padx=(0, S(10)))
 
@@ -326,7 +331,7 @@ class TimerPage(tk.Frame):
         right.grid_columnconfigure(0, weight=1)
         right.grid_rowconfigure(1, weight=1)
 
-        self.total_card = total_card = Card(right, pad=18)
+        self.total_card = total_card = Card(right, pad=18, top_rule=True)
         total_card.configure(height=S(262))
         total_card.grid(row=0, column=0, sticky="ew")
         tbody = total_card.body

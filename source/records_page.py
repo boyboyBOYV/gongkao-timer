@@ -68,11 +68,11 @@ class RunRow(tk.Canvas):
             return
         self.delete("all")
         if self.selected:
-            round_rect(self, 1, 1, w - 1, h - 1, S(10), theme.C("ROW_ACTIVE_BG"),
+            round_rect(self, 1, 1, w - 1, h - 1, 0, theme.C("ROW_ACTIVE_BG"),
                        outline=theme.C("ROW_ACTIVE_BORDER"), width=1)
-            round_rect(self, 1, S(9), S(4), h - S(9), S(2), ACCENT, outline="")
+            self.create_rectangle(1, 1, S(4), h - 1, fill=theme.C("ACCENT"), outline="")
         elif self.hover:
-            round_rect(self, 1, 1, w - 1, h - 1, S(10), theme.C("ROW_HOVER_BG"))
+            round_rect(self, 1, 1, w - 1, h - 1, 0, theme.C("ROW_HOVER_BG"))
         name_f = get_font(11.5, "bold" if self.selected else "normal")
         title = clip_text(name_f, self.run["name"], w - S(18))
         self.create_text(S(14), S(20), text=title,
@@ -310,18 +310,18 @@ class DetailPanel(tk.Canvas):
             y = top + i * row_h
             cy = y + row_h / 2 - S(1)
             color = m.get("_color", MODULE_COLORS[i % len(MODULE_COLORS)])
-            self.create_oval(S(4), cy - S(3), S(10), cy + S(3), fill=color, outline="")
+            self.create_rectangle(S(4), cy - S(3), S(10), cy + S(3), fill=color, outline="")
             name_f = get_font(10.2)
             name = clip_text(name_f, m["name"], cols["bar"] - S(30))
             self.create_text(S(16), cy, text=name, fill=TEXT_DIM, font=name_f, anchor="w")
 
             bx1, bx2 = cols["bar"], cols["pct"] - S(46)
             bh = S(5)
-            round_rect(self, bx1, cy - bh / 2, bx2, cy + bh / 2, bh / 2, theme.C("TRACK"))
+            round_rect(self, bx1, cy - bh / 2, bx2, cy + bh / 2, 0, theme.C("TRACK"))
             ratio = max(0.0, min(1.0, m["seconds"] / total))
             if ratio > 0:
                 round_rect(self, bx1, cy - bh / 2, max(bx1 + bh, bx1 + (bx2 - bx1) * ratio),
-                           cy + bh / 2, bh / 2, color)
+                           cy + bh / 2, 0, color)
             target = m.get("target") or 0
             if target and target / total < 1:
                 tx = bx1 + (bx2 - bx1) * (target / total)
@@ -384,13 +384,14 @@ class RecordsPage(tk.Frame):
     def _build(self):
         content = tk.Frame(self, bg=BG)
         content.pack(fill="both", expand=True, padx=S(22), pady=S(18))
-        content.grid_columnconfigure(0, weight=0, minsize=S(344))
+        content.grid_columnconfigure(0, weight=0, minsize=S(380))
         content.grid_columnconfigure(1, weight=1)
-        content.grid_rowconfigure(0, weight=1)
+        content.grid_rowconfigure(0, weight=0)
+        content.grid_rowconfigure(1, weight=1)
 
         # ---------------- left list
         left = Card(content, pad=16)
-        left.grid(row=0, column=0, sticky="nsew", padx=(0, S(8)))
+        left.grid(row=1, column=0, sticky="nsew", padx=(0, S(8)), pady=(S(12), 0))
         body = left.body
         head = tk.Frame(body, bg=SURFACE)
         head.pack(fill="x")
@@ -401,25 +402,20 @@ class RecordsPage(tk.Frame):
                                     index=0, height=32, font_size=10.5, padx=12, variant="soft")
         self.filter_seg.pack(anchor="w", pady=(S(10), S(10)))
         self.list_scroll = ScrollFrame(body, bg=SURFACE)
-        self.list_scroll.pack(fill="both", expand=True)
-        self.empty_label = label(self.list_scroll.inner, "还没有记录\n完成第一套计时后会自动出现在这里",
-                                 10, TEXT_FAINT, bg=SURFACE, justify="center")
         foot = tk.Frame(body, bg=SURFACE)
-        foot.pack(fill="x", pady=(S(10), 0))
+        foot.pack(side="bottom", fill="x", pady=(S(10), 0))
         PillButton(foot, "导出 CSV", self.export_csv, "ghost", height=32, width=90,
                    font_size=10.5).pack(side="left")
         self.storage_label = label(foot, "本地 JSON 存储", 9, TEXT_FAINT)
         self.storage_label.pack(side="right")
+        self.list_scroll.pack(fill="both", expand=True)
+        self.empty_label = label(self.list_scroll.inner, "还没有记录\n完成第一套计时后会自动出现在这里",
+                                 10, TEXT_FAINT, bg=SURFACE, justify="center")
 
-        # ---------------- right
-        right = tk.Frame(content, bg=BG)
-        right.grid(row=0, column=1, sticky="nsew", padx=(S(8), 0))
-        right.grid_columnconfigure(0, weight=1)
-        right.grid_rowconfigure(1, weight=1)
-
-        chart_card = Card(right, pad=16)
-        chart_card.configure(height=S(352))
-        chart_card.grid(row=0, column=0, sticky="ew")
+        # ---------------- full-width trend sheet
+        chart_card = Card(content, pad=16, top_rule=True)
+        chart_card.configure(height=S(300))
+        chart_card.grid(row=0, column=0, columnspan=2, sticky="ew")
         cbody = chart_card.body
         chead = tk.Frame(cbody, bg=SURFACE)
         chead.pack(fill="x")
@@ -441,8 +437,8 @@ class RecordsPage(tk.Frame):
         self.chart = LineChart(cbody, on_select=self.select)
         self.chart.pack(fill="both", expand=True, pady=(S(2), 0))
 
-        detail_card = Card(right, pad=16)
-        detail_card.grid(row=1, column=0, sticky="nsew", pady=(S(12), 0))
+        detail_card = Card(content, pad=16)
+        detail_card.grid(row=1, column=1, sticky="nsew", padx=(S(8), 0), pady=(S(12), 0))
         dbody = detail_card.body
         dhead = tk.Frame(dbody, bg=SURFACE)
         dhead.pack(fill="x")

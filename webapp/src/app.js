@@ -819,7 +819,7 @@ function applyTheme(mode, announce = false) {
   state.ui.theme = safe;
   document.documentElement.dataset.theme = safe;
   const meta = document.getElementById('themeColorMeta');
-  if (meta) meta.setAttribute('content', safe === 'dark' ? '#0D1016' : '#F3F6FA');
+  if (meta) meta.setAttribute('content', safe === 'dark' ? '#141210' : '#F2EDE4');
   document.getElementById('iconMoon').toggleAttribute('hidden', safe === 'light');
   document.getElementById('iconSun').toggleAttribute('hidden', safe === 'dark');
   const btn = document.getElementById('themeToggle');

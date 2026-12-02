@@ -119,25 +119,25 @@ check(tp.running and tp.total >= 1.9, "short finish keeps timer running")
 tp._reset_state(keep_name=False, silent=True)
 tp._refresh(force=True)
 
-# starting is still locked to module 1, but a click can jump once running
+# before the start a click can choose where to begin
 tp.switch_module(2, quiet=True)
-check(tp.active == 0, "cannot switch subjects before the clock starts")
+check(tp.active == 2, "can choose the starting module before the clock starts")
 tp.start()
-check(tp.active == 0 and tp.total == 0, "start always begins at module 1")
+check(tp.active == 2 and tp.total == 0, "start begins at the chosen module")
 time.sleep(3.3)
 app.update()
 check(tp.running and tp.total >= 3.2, "sequential timer runs")
 before_total = tp.total
 app.toggle_theme()
 app.update()
-check(tp.running and tp.active == 0 and tp.total >= before_total,
-      "theme switch keeps running timer on module 1")
+check(tp.running and tp.active == 2 and tp.total >= before_total,
+      "theme switch keeps running timer on the chosen module")
 app.toggle_theme()
 app.update()
 tp.switch_module(4, quiet=True)
 app.update()
 check(tp.active == 4, "clicking a subject row jumps straight to it")
-check(tp.modules[0]["seconds"] >= 3.0, "the module we left keeps its elapsed time")
+check(tp.modules[2]["seconds"] >= 3.0, "the module we left keeps its elapsed time")
 check(tp.running and tp.total > 0, "jump keeps the clock running")
 time.sleep(1.2)
 app.update()
@@ -147,7 +147,7 @@ tp.finish()
 app.update()
 check(len(app.store.runs()) == before + 1, "sequential run saved")
 last = app.store.runs()[-1]
-check(last["modules"][0]["seconds"] > 0 and last["modules"][4]["seconds"] > 0
+check(last["modules"][2]["seconds"] > 0 and last["modules"][4]["seconds"] > 0
       and last["modules"][1]["seconds"] == 0,
       "only visited modules carry elapsed time")
 

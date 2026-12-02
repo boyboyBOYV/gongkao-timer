@@ -23,3 +23,6 @@ tools/*.png
 
 # 本地预览原图（仓库只用 docs/screenshots）
 preview/
+
+# Hallmark 本地校验记录
+.hallmark/

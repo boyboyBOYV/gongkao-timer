@@ -66,7 +66,6 @@ from theme import (
 )
 from timer_page import TimerPage
 from widgets import Chip, PillButton, Segmented, Toast, confirm, get_font
-from theme import ACCENT_SOFT
 
 APP_TITLE = "5ive的考公计时器 · 本地版"
 
@@ -103,26 +102,34 @@ class Header(tk.Frame):
         super().__init__(master, bg=HEADER, height=S(66))
         self.pack_propagate(False)
         self.theme_mode = theme_mode
-        logo = tk.Canvas(self, bg=HEADER, width=S(34), height=S(34), highlightthickness=0, bd=0)
-        logo.pack(side="left", padx=(S(24), S(10)))
+
+        left = tk.Frame(self, bg=HEADER)
+        left.pack(side="left", padx=(S(22), 0))
+        logo = tk.Canvas(left, bg=HEADER, width=S(34), height=S(34), highlightthickness=0, bd=0)
+        logo.pack(side="left", padx=(0, S(12)))
         self._draw_logo(logo)
 
-        brand = tk.Frame(self, bg=HEADER)
+        brand = tk.Frame(left, bg=HEADER)
         brand.pack(side="left")
-        tk.Label(brand, text="5ive的考公计时器", bg=HEADER, fg=TEXT, font=get_font(17, "bold"),
-                 anchor="w").pack(anchor="w")
-        tk.Label(brand, text="分模块计时 · 套题曲线 · 全部存在本机", bg=HEADER, fg=TEXT_FAINT,
+        tk.Label(brand, text="5ive的考公计时器", bg=HEADER, fg=TEXT,
+                 font=get_font(17, "bold"), anchor="w").pack(anchor="w")
+        tk.Label(brand, text="分模块计时　套题曲线　全部存在本机", bg=HEADER, fg=TEXT_FAINT,
                  font=get_font(9), anchor="w").pack(anchor="w")
 
-        self.nav = Segmented(self, ["计时", "专注", "记录", "模块设置"], command=on_tab,
-                             index=initial, height=38, padx=18, font_size=12)
-        self.nav.pack(side="right", padx=(0, S(20)))
-        self.theme_btn = PillButton(self, "日间" if theme_mode == "dark" else "夜间",
-                                    on_theme, "ghost", height=32, width=62,
+        right = tk.Frame(self, bg=HEADER)
+        right.pack(side="right", padx=(0, S(20)))
+        self.clock = tk.Label(right, bg=HEADER, fg=TEXT_FAINT, font=get_font(9.5), anchor="e")
+        self.clock.pack(side="left", padx=(0, S(14)))
+        self.theme_btn = PillButton(right, "日间" if theme_mode == "dark" else "夜间",
+                                    on_theme, "ghost", height=30, width=56,
                                     font_size=9.5, parent_bg=HEADER)
-        self.theme_btn.pack(side="right", padx=(0, S(8)))
-        self.clock = tk.Label(self, bg=HEADER, fg=TEXT_FAINT, font=get_font(9.5), anchor="e")
-        self.clock.pack(side="right", padx=(0, S(14)))
+        self.theme_btn.pack(side="left")
+
+        nav_holder = tk.Frame(self, bg=HEADER)
+        nav_holder.pack(side="left", fill="both", expand=True)
+        self.nav = Segmented(nav_holder, ["计时", "专注", "记录", "模块设置"], command=on_tab,
+                             index=initial, height=40, padx=18, font_size=12)
+        self.nav.pack(expand=True)
         self._tick_clock()
 
         line = tk.Frame(self, bg=BORDER, height=1)
@@ -140,16 +147,9 @@ class Header(tk.Frame):
         self.after(20000, self._tick_clock)
 
     def _draw_logo(self, c):
-        S_ = S
-        c.create_oval(S_(1), S_(1), S_(33), S_(33), fill=ACCENT_SOFT, outline=theme.C("BORDER"))
-        cx = cy = S_(17)
-        r = S_(10)
-        c.create_oval(cx - r, cy - r, cx + r, cy + r, outline=theme.C("ACCENT_HOVER"), width=S(2))
-        c.create_arc(cx - r, cy - r, cx + r, cy + r, start=-90, extent=-250,
-                     style="arc", outline=ACCENT, width=S(3))
-        c.create_line(cx, cy, cx - S(4), cy - S(5), fill=theme.C("TEXT"), width=S(2))
-        c.create_line(cx, cy, cx + S(5), cy - S(2), fill=theme.C("MINT"), width=S(2))
-        c.create_oval(cx - S(1.5), cy - S(1.5), cx + S(1.5), cy + S(1.5), fill=theme.C("AMBER"), outline="")
+        c.create_rectangle(0, 0, S(34), S(34), fill=ACCENT, outline="")
+        c.create_text(S(17), S(17), text="5", fill=theme.C("ACCENT_INK"),
+                      font=get_font(20, "bold", "Bahnschrift Condensed"), anchor="center")
 
 
 class App(tk.Tk):
@@ -296,7 +296,7 @@ class App(tk.Tk):
             for attr in (20, 19):
                 ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, attr, ctypes.byref(val),
                                                            ctypes.sizeof(val))
-            corner = ctypes.c_int(2)
+            corner = ctypes.c_int(1)
             ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 33, ctypes.byref(corner),
                                                        ctypes.sizeof(corner))
         except Exception:

@@ -5,8 +5,8 @@ from tkinter import filedialog
 
 import theme
 from theme import (
-    ACCENT, AMBER, BG, BORDER_SOFT, FONT_MONO, MINT, S, SURFACE, SURFACE_2, TEXT,
-    TEXT_DIM, TEXT_FAINT, fmt, font,
+    ACCENT, ACCENT_TEXT, AMBER, BG, BORDER_SOFT, FONT_DISPLAY, FONT_MONO, MINT, S,
+    SURFACE, SURFACE_2, TEXT, TEXT_DIM, TEXT_FAINT, fmt, font,
 )
 from widgets import Card, PillButton, ScrollFrame, ToggleSwitch, confirm, get_font
 
@@ -21,11 +21,12 @@ class WhitelistRow(tk.Frame):
     def __init__(self, master, item, on_remove):
         super().__init__(master, bg=theme.C("SURFACE"), height=S(50))
         self.pack_propagate(False)
+        tk.Frame(self, bg=theme.C("BORDER_SOFT"), height=1).pack(side="bottom", fill="x")
         icon = tk.Canvas(self, bg=theme.C("SURFACE"), width=S(28), height=S(28),
                          highlightthickness=0, bd=0)
         icon.pack(side="left", padx=(S(2), S(10)))
-        icon.create_oval(S(3), S(3), S(25), S(25), fill=theme.C("ACCENT_SOFT"), outline="")
-        icon.create_text(S(14), S(14), text="✓", fill=ACCENT, font=get_font(11, "bold"))
+        icon.create_rectangle(S(3), S(3), S(25), S(25), fill=theme.C("ACCENT_SOFT"), outline="")
+        icon.create_text(S(14), S(14), text="✓", fill=ACCENT_TEXT, font=get_font(11, "bold"))
         PillButton(self, "×", on_remove, "plain", height=28, width=30, font_size=10.5,
                    parent_bg=SURFACE).pack(side="right", padx=(S(4), S(2)))
         text = tk.Frame(self, bg=theme.C("SURFACE"))
@@ -116,8 +117,8 @@ class FocusPage(tk.Frame):
         label(cbody, "挡回次数", 12, TEXT_DIM, "bold", anchor="w").pack(fill="x")
         num_row = tk.Frame(cbody, bg=SURFACE)
         num_row.pack(fill="x", pady=(S(2), 0))
-        self.big_count = tk.Label(num_row, text="0", bg=SURFACE, fg=ACCENT,
-                                  font=get_font(40, "bold", FONT_MONO), anchor="w")
+        self.big_count = tk.Label(num_row, text="0", bg=SURFACE, fg=ACCENT_TEXT,
+                                  font=get_font(54, "bold", FONT_DISPLAY), anchor="w")
         self.big_count.pack(side="left")
         label(num_row, "次", 11, TEXT_FAINT, bg=SURFACE).pack(side="left",
                                                               padx=(S(8), 0),

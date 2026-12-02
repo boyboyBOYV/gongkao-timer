@@ -7,9 +7,10 @@ import tkinter.font as tkfont
 import theme
 
 from theme import (
-    ACCENT, ACCENT_HOVER, ACCENT_PRESS, ACCENT_SOFT, AMBER, BG, BORDER, BORDER_SOFT,
-    DANGER, FONT_MONO, FONT_UI, INPUT, MINT, S, SURFACE, SURFACE_2, SURFACE_3, TEXT,
-    TEXT_DIM, TEXT_FAINT, blend, clip_text, ease_out_cubic, fmt, font, mono, round_rect,
+    ACCENT, ACCENT_HOVER, ACCENT_PRESS, ACCENT_SOFT, ACCENT_TEXT, AMBER, BG, BORDER,
+    BORDER_SOFT, DANGER, FONT_DISPLAY, FONT_MONO, FONT_UI, INPUT, MINT, S, SURFACE,
+    SURFACE_2, SURFACE_3, TEXT, TEXT_DIM, TEXT_FAINT, blend, clip_text, ease_out_cubic,
+    fmt, font, mono, round_rect,
 )
 
 _FONT_CACHE = {}
@@ -32,16 +33,18 @@ def _parent_bg(widget):
 
 
 class Card(tk.Canvas):
-    """Rounded surface that hosts a normal Frame in its padded body."""
+    """Flat paper panel with a hairline rule and a padded frame body."""
 
-    def __init__(self, master, fill=None, radius=18, pad=18, border=True, shadow=True, **kw):
+    def __init__(self, master, fill=None, radius=0, pad=16, border=True, shadow=False,
+                 top_rule=False, **kw):
         fill = fill or theme.C("SURFACE")
         super().__init__(master, bg=_parent_bg(master), highlightthickness=0, bd=0, **kw)
         self.fill = fill
-        self.radius = radius
+        self.radius = 0
         self.pad = pad
         self.border = border
-        self.shadow = shadow
+        self.shadow = False
+        self.top_rule = top_rule
         self.body = tk.Frame(self, bg=fill)
         self._win = self.create_window(0, 0, window=self.body, anchor="nw")
         self.bind("<Configure>", self._redraw)
@@ -53,18 +56,12 @@ class Card(tk.Canvas):
             return
         self.delete("cardbg")
         bottom = h - 1
-        if self.shadow:
-            bottom = h - S(4)
-            # Two tight bands read as a soft shadow, while the card itself
-            # keeps the crisp, flat surface the rest of the UI uses.
-            round_rect(self, S(2), S(4), w - S(2), h - S(1), S(self.radius),
-                       theme.C("SHADOW_SOFT"), outline=None, tags=("cardbg",))
-            round_rect(self, S(1), S(2), w - S(1), h - S(2), S(self.radius),
-                       theme.C("SHADOW"), outline=None, tags=("cardbg",))
         round_rect(
-            self, 1, 1, w - 1, bottom, S(self.radius), self.fill,
+            self, 1, 1, w - 1, bottom, 0, self.fill,
             outline=BORDER if self.border else None, width=1, tags=("cardbg",),
         )
+        if self.top_rule:
+            self.create_line(1, 1, w - 1, 1, fill=TEXT, width=S(3), tags=("cardbg",))
         self.tag_lower("cardbg")
         self.coords(self._win, S(self.pad), S(self.pad))
         self.itemconfig(self._win, width=max(1, w - 2 * S(self.pad)),
@@ -73,7 +70,7 @@ class Card(tk.Canvas):
 
 class PillButton(tk.Canvas):
     def __init__(self, master, text="", command=None, variant="ghost", height=40,
-                 padx=18, font_size=13, width=None, radius=None, parent_bg=None, **kw):
+                 padx=18, font_size=13, width=None, radius=0, parent_bg=None, **kw):
         pb = parent_bg or _parent_bg(master)
         super().__init__(master, bg=pb, height=S(height), highlightthickness=0, bd=0, **kw)
         self.command = command
@@ -81,7 +78,7 @@ class PillButton(tk.Canvas):
         self.text = text
         self.f = get_font(font_size, "bold" if variant == "primary" else "normal")
         self.padx = padx
-        self.radius = radius if radius is not None else height / 2
+        self.radius = 0
         self.enabled = True
         self.hover = False
         self.pressed = False
@@ -103,18 +100,18 @@ class PillButton(tk.Canvas):
     def _style(self):
         return {
             "primary": (theme.C("ACCENT"), theme.C("ACCENT_HOVER"),
-                        theme.C("ACCENT_PRESS"), theme.C("WHITE"), ""),
-            "ghost": (theme.C("SURFACE_2"), theme.C("SURFACE_3"),
+                        theme.C("ACCENT_PRESS"), theme.C("ACCENT_INK"), ""),
+            "ghost": (None, theme.C("SURFACE_2"),
                       theme.C("GHOST_PRESS"), theme.C("TEXT"), theme.C("BORDER")),
-            "soft": (theme.C("ACCENT_SOFT"), theme.C("SOFT_HOVER"),
-                     theme.C("SOFT_PRESS"), theme.C("SOFT_TEXT"), theme.C("SOFT_OUTLINE")),
-            "danger": (theme.C("DANGER_BG"), theme.C("DANGER_HOVER"),
-                       theme.C("DANGER_PRESS"), theme.C("DANGER"), theme.C("DANGER_OUTLINE")),
-            "mint": (theme.C("MINT_BG"), theme.C("MINT_HOVER"),
-                     theme.C("MINT_PRESS"), theme.C("MINT"), theme.C("MINT_OUTLINE")),
+            "soft": (None, theme.C("ACCENT_SOFT"),
+                     theme.C("ACCENT_SOFT"), theme.C("ACCENT_TEXT"), theme.C("ACCENT")),
+            "danger": (None, theme.C("DANGER_BG"),
+                       theme.C("DANGER_PRESS"), theme.C("DANGER"), theme.C("DANGER")),
+            "mint": (theme.C("TEXT"), theme.C("TEXT_DIM"),
+                     theme.C("TEXT_DIM"), theme.C("BG"), theme.C("TEXT")),
             "plain": (None, theme.C("SURFACE_2"), theme.C("SURFACE_3"),
                       theme.C("TEXT_DIM"), ""),
-        }.get(self.variant, (theme.C("SURFACE_2"), theme.C("SURFACE_3"),
+        }.get(self.variant, (None, theme.C("SURFACE_2"),
                              theme.C("GHOST_PRESS"), theme.C("TEXT"), theme.C("BORDER")))
 
     def _render(self):
@@ -124,7 +121,7 @@ class PillButton(tk.Canvas):
         self.delete("all")
         fill, hover, press, fg, outline = self._style()
         if not self.enabled:
-            fill, fg, outline = theme.C("DISABLED_BG"), theme.C("DISABLED_FG"), ""
+            fill, fg, outline = theme.C("DISABLED_BG"), theme.C("DISABLED_FG"), theme.C("BORDER_SOFT")
         elif self.pressed:
             base = fill or self.cget("bg")
             target = press or hover
@@ -138,7 +135,7 @@ class PillButton(tk.Canvas):
             fill = blend(base, target, self._hover_t)
         if fill is None:
             fill = self.cget("bg")
-        round_rect(self, 1, 1, w - 1, h - 1, S(self.radius), fill, outline=outline or None, width=1)
+        round_rect(self, 1, 1, w - 1, h - 1, 0, fill, outline=outline or None, width=1)
         self.create_text(w // 2, h // 2, text=self.text, fill=fg, font=self.f, anchor="center")
 
     def _animate_hover(self, target):
@@ -215,7 +212,7 @@ class PillButton(tk.Canvas):
 class RoundedEntry(tk.Canvas):
     def __init__(self, master, text="", placeholder="", width=220, height=42,
                  font_size=13, align="left", parent_bg=None, fill=None,
-                 radius=10, on_change=None, show=None, select_all=False, **kw):
+                 radius=0, on_change=None, show=None, select_all=False, **kw):
         fill = fill or theme.C("INPUT")
         pb = parent_bg or _parent_bg(master)
         super().__init__(master, bg=pb, width=S(width), height=S(height),
@@ -251,7 +248,7 @@ class RoundedEntry(tk.Canvas):
         if w < 4:
             return
         self.delete("entrybg")
-        round_rect(self, 1, 1, w - 1, h - 1, S(10), self.fill,
+        round_rect(self, 1, 1, w - 1, h - 1, 0, self.fill,
                    outline=ACCENT if self._focused else BORDER, width=1, tags=("entrybg",))
         self.tag_lower("entrybg")
         self.coords(self._win, S(13), h // 2)
@@ -355,23 +352,24 @@ class Segmented(tk.Canvas):
         if w < 10 or h < 10:
             return
         self.delete("all")
-        bg_fill = SURFACE_2 if self.variant == "tab" else SURFACE
-        round_rect(self, 1, 1, w - 1, h - 1, S((self.height_design - 2) / 2), bg_fill,
-                   outline=BORDER_SOFT if self.variant == "tab" else BORDER, width=1)
         xs, widths = self._geom()
         x, iw = self._pill_rect(xs, widths)
         if self.variant == "tab":
-            round_rect(self, x, S(4), x + iw, h - S(4),
-                       S((self.height_design - 10) / 2), ACCENT, outline=None)
+            self.create_line(S(2), h - 1, w - S(2), h - 1, fill=BORDER_SOFT)
+            for bx in xs[1:]:
+                self.create_line(bx, S(2), bx, h - S(2), fill=BORDER_SOFT)
+            self.create_line(x + S(2), h - S(3), x + iw - S(2), h - 1,
+                             fill=ACCENT, width=S(3))
         else:
-            round_rect(self, x, S(4), x + iw, h - S(4),
-                       S((self.height_design - 10) / 2), ACCENT_SOFT, outline=None)
+            round_rect(self, 1, 1, w - 1, h - 1, 0, self.cget("bg"),
+                       outline=BORDER, width=1)
+            round_rect(self, x, S(2), x + iw, h - S(2), 0, ACCENT_SOFT, outline=None)
         for i, (label, sx, sw) in enumerate(zip(self.items, xs, widths)):
             active = i == self.index
             if active:
-                fg = theme.C("WHITE") if self.variant == "tab" else theme.C("SOFT_TEXT")
+                fg = theme.C("ACCENT_TEXT")
             else:
-                fg = TEXT_DIM if self.hover_index == i else TEXT_FAINT
+                fg = TEXT if self.hover_index == i else TEXT_DIM
             self.create_text(sx + sw / 2, h / 2, text=label, fill=fg, font=self.f, anchor="center")
 
     def _animate_index(self):
@@ -456,12 +454,12 @@ class Chip(tk.Canvas):
             return
         self.delete("all")
         fill = SURFACE_3 if self.active else SURFACE_2
-        round_rect(self, 1, 1, w - 1, h - 1, h / 2, fill,
+        round_rect(self, 1, 1, w - 1, h - 1, 0, fill,
                    outline=BORDER if self.active else BORDER_SOFT, width=1)
         dot_color = self.color if self.active else TEXT_FAINT
         cy = h / 2
-        self.create_oval(S(11) - S(3.5), cy - S(3.5), S(11) + S(3.5), cy + S(3.5),
-                         fill=dot_color, outline="")
+        self.create_rectangle(S(11) - S(3), cy - S(3), S(11) + S(3), cy + S(3),
+                              fill=dot_color, outline="")
         self.create_text(S(10) + S(7) + S(2), cy, text=self.text,
                          fill=TEXT if self.active else TEXT_FAINT, font=self.f, anchor="w")
 
@@ -664,7 +662,7 @@ class LineChart(tk.Canvas):
             if not s.get("visible"):
                 continue
             color = s.get("color", ACCENT)
-            width = S(2.6) if s.get("kind") == "total" else S(1.6)
+            width = S(3.0) if s.get("kind") == "total" else S(1.8)
             pts = []
             for i, v in enumerate(s["values"]):
                 if v is None:
@@ -690,7 +688,7 @@ class LineChart(tk.Canvas):
             tw = get_font(10, "bold").measure(label)
             bx = min(max(x - tw / 2 - S(7), left), left + pw - tw - S(14))
             by = max(y - S(32), top + S(2))
-            round_rect(self, bx, by, bx + tw + S(14), by + S(19), S(5), theme.C("SURFACE_3"), outline=BORDER_SOFT)
+            round_rect(self, bx, by, bx + tw + S(14), by + S(19), 0, theme.C("SURFACE_3"), outline=BORDER_SOFT)
             self.create_text(bx + tw / 2 + S(7), by + S(9.5), text=label, fill=TEXT,
                              font=get_font(10, "bold"))
 
@@ -744,7 +742,7 @@ class LineChart(tk.Canvas):
         by = top + S(4)
         if by + bh > top + ph:
             by = max(top + S(2), top + ph - bh)
-        round_rect(self, bx, by, bx + bw, by + bh, S(8), theme.C("SURFACE_3"), outline=BORDER, width=1)
+        round_rect(self, bx, by, bx + bw, by + bh, 0, theme.C("SURFACE_3"), outline=BORDER, width=1)
         self.create_text(bx + S(10), by + S(14), text=clip_text(tf, title, int(bw - S(20))),
                          fill=TEXT, font=tf, anchor="w")
         self.create_line(bx + S(8), by + header_h, bx + bw - S(8), by + header_h, fill=BORDER_SOFT)
@@ -972,19 +970,21 @@ class ModuleRow(tk.Canvas):
         if w < 10:
             return
         self.delete("all")
-        radius = S(10)
+        fill = None
         if self.active:
-            round_rect(self, 1, 1, w - 1, h - 1, radius, theme.C("ROW_ACTIVE_BG"),
-                       outline=theme.C("ACCENT") if self.dragging else theme.C("ROW_ACTIVE_BORDER"),
-                       width=S(2) if self.dragging else 1)
+            fill = theme.C("ROW_ACTIVE_BG")
         elif self.hover or self.dragging or self._hover_t > 0.001:
-            hover_fill = blend(theme.C("SURFACE"), theme.C("ROW_HOVER_BG"),
-                               max(self._hover_t, 0.55 if self.dragging else 0.0))
-            round_rect(self, 1, 1, w - 1, h - 1, radius, hover_fill,
-                       outline=theme.C("ACCENT") if self.dragging else None,
-                       width=S(2) if self.dragging else 1)
+            fill = blend(theme.C("SURFACE"), theme.C("ROW_HOVER_BG"),
+                         max(self._hover_t, 0.55 if self.dragging else 0.0))
+        if fill:
+            round_rect(self, 1, 1, w - 1, h - 1, 0, fill, outline=None)
+        if self.dragging:
+            round_rect(self, 1, 1, w - 1, h - 1, 0, fill or theme.C("ROW_HOVER_BG"),
+                       outline=theme.C("ACCENT"), width=1)
         if self.active:
-            round_rect(self, S(1), S(8), S(4), h - S(8), S(2), self.color, outline="")
+            self.create_rectangle(1, 1, S(4), h - 1, fill=theme.C("ACCENT"), outline="")
+
+        self.create_line(1, h - 1, w - 1, h - 1, fill=theme.C("BORDER_SOFT"))
 
         # small drag grip (only when rows are actually draggable)
         if self.show_grip:
@@ -992,8 +992,8 @@ class ModuleRow(tk.Canvas):
                              font=get_font(12), anchor="center")
 
         dot_x, dot_y = S(26), S(36) if self.tall else S(25)
-        self.create_oval(dot_x - S(4), dot_y - S(4), dot_x + S(4), dot_y + S(4),
-                         fill=self.color, outline="")
+        self.create_rectangle(dot_x - S(3), dot_y - S(3), dot_x + S(3), dot_y + S(3),
+                              fill=self.color, outline="")
         name_font = get_font(13.5, "bold" if self.active else "normal")
         name = clip_text(name_font, self.name, w - S(142))
         self.create_text(S(38), dot_y - S(1), text=name,
@@ -1006,24 +1006,24 @@ class ModuleRow(tk.Canvas):
         over = self.seconds > self.target
         tf = get_font(18, "bold", FONT_MONO)
         self.create_text(w - S(16), dot_y + S(2), text=elapsed,
-                         fill=AMBER if over else (self.color if self.active else TEXT),
+                         fill=AMBER if over else (theme.C("ACCENT_TEXT") if self.active else TEXT),
                          font=tf, anchor="e")
         if over:
             self.create_text(w - S(16), sub_y, text=f"超 {fmt(self.seconds - self.target)}",
                              fill=AMBER, font=get_font(9), anchor="e")
 
         bar_x1, bar_x2, bar_y = S(38), w - S(16), h - S(13)
-        round_rect(self, bar_x1, bar_y, bar_x2, bar_y + S(4), S(2), theme.C("TRACK"))
+        round_rect(self, bar_x1, bar_y, bar_x2, bar_y + S(4), 0, theme.C("TRACK"))
         ratio = max(0.0, min(1.0, self._bar_seconds / self.target))
         if ratio > 0:
             fill = AMBER if over else self.color
             round_rect(self, bar_x1, bar_y, bar_x1 + max(S(4), (bar_x2 - bar_x1) * ratio),
-                       bar_y + S(4), S(2), fill)
+                       bar_y + S(4), 0, fill)
         if self.active and ratio > 0.02:
             # breathing marker at the head of the progress bar
             x = bar_x1 + (bar_x2 - bar_x1) * ratio
-            self.create_oval(x - S(3), bar_y - S(1), x + S(3), bar_y + S(5),
-                             fill=self.color, outline="")
+            self.create_rectangle(x - S(2), bar_y - S(1), x + S(2), bar_y + S(5),
+                                  fill=self.color, outline="")
 
 
 class BarsPanel(tk.Canvas):
@@ -1063,7 +1063,7 @@ class BarsPanel(tk.Canvas):
             y = idx * row_h + S(6)
             name_f = get_font(10.5, "bold" if item.get("active") else "normal")
             sec_f = get_font(10.5, "bold", FONT_MONO)
-            self.create_oval(S(3), y + S(2), S(10), y + S(9), fill=item.get("color", ACCENT), outline="")
+            self.create_rectangle(S(3), y + S(2), S(10), y + S(9), fill=item.get("color", ACCENT), outline="")
             name = clip_text(name_f, item.get("name", ""), w - S(110))
             self.create_text(S(16), y + S(5.5), text=name, fill=TEXT if item.get("active") else TEXT_DIM,
                              font=name_f, anchor="w")
@@ -1071,11 +1071,11 @@ class BarsPanel(tk.Canvas):
             self.create_text(w - S(2), y + S(5.5), text=fmt(sec), fill=TEXT if sec else TEXT_FAINT,
                              font=sec_f, anchor="e")
             bar_y = y + S(18)
-            round_rect(self, S(3), bar_y, w - S(2), bar_y + bar_h, bar_h / 2, theme.C("TRACK"))
+            round_rect(self, S(3), bar_y, w - S(2), bar_y + bar_h, 0, theme.C("TRACK"))
             ratio = sec / max_sec if max_sec else 0
             if ratio > 0:
                 round_rect(self, S(3), bar_y, max(S(3) + bar_h, S(3) + (w - S(5)) * ratio),
-                           bar_y + bar_h, bar_h / 2, item.get("color", ACCENT))
+                           bar_y + bar_h, 0, item.get("color", ACCENT))
 
 
 class Toast:
@@ -1099,8 +1099,9 @@ class Toast:
         h = S(44)
         self.canvas.configure(width=w, height=h)
         self.canvas.delete("all")
-        round_rect(self.canvas, 1, 1, w - 1, h - 1, h / 2, bg, outline=dot, width=1)
-        self.canvas.create_oval(S(18), h / 2 - S(3), S(24), h / 2 + S(3), fill=dot, outline="")
+        round_rect(self.canvas, 1, 1, w - 1, h - 1, 0, bg, outline=theme.C("BORDER"), width=1)
+        self.canvas.create_rectangle(1, 1, S(4), h - 1, fill=dot, outline="")
+        self.canvas.create_rectangle(S(16), h / 2 - S(3), S(22), h / 2 + S(3), fill=dot, outline="")
         self.canvas.create_text(S(32), h / 2, text=message, fill=fg, font=f, anchor="w")
         self.canvas.place(relx=0.5, y=S(72), anchor="n")
         self.canvas.tk.call("raise", self.canvas._w)
@@ -1173,6 +1174,7 @@ class TextDialog(tk.Toplevel):
         self.transient(parent)
         frame = tk.Frame(self, bg=SURFACE, padx=S(22), pady=S(20))
         frame.pack(fill="both", expand=True, padx=1, pady=1)
+        tk.Frame(frame, bg=theme.C("ACCENT"), height=S(3)).pack(fill="x", pady=(0, S(12)))
         tk.Label(frame, text=title, bg=SURFACE, fg=TEXT, font=get_font(15, "bold"),
                  anchor="w").pack(fill="x")
         tk.Label(frame, text=message, bg=SURFACE, fg=TEXT_DIM, font=get_font(10.5),
@@ -1229,7 +1231,7 @@ def confirm(parent, title, message, ok_text="确定", danger=False):
 class ToggleSwitch(tk.Canvas):
     """iOS-style on/off switch with a short eased slide."""
 
-    def __init__(self, master, value=False, command=None, width=54, height=28,
+    def __init__(self, master, value=False, command=None, width=44, height=24,
                  parent_bg=None, **kw):
         pb = parent_bg or _parent_bg(master)
         super().__init__(master, bg=pb, width=S(width), height=S(height),
@@ -1282,10 +1284,10 @@ class ToggleSwitch(tk.Canvas):
             return
         self.delete("all")
         track = blend(theme.C("TRACK"), theme.C("ACCENT"), self._t)
-        round_rect(self, 1, 1, w - 1, h - 1, (h - 2) / 2, track, outline=None)
-        knob_r = (h - S(8)) / 2
-        x = S(4) + knob_r + (w - S(8) - 2 * knob_r) * self._t
-        cy = h / 2
-        self.create_oval(x - knob_r, cy - knob_r, x + knob_r, cy + knob_r,
-                         fill=theme.C("WHITE"), outline="")
+        self.create_rectangle(1, 1, w - 1, h - 1, fill=track, outline=theme.C("BORDER"))
+        knob = S(16)
+        y = (h - knob) / 2
+        x = S(4) + (w - S(8) - knob) * self._t
+        self.create_rectangle(x, y, x + knob, y + knob,
+                              fill=theme.C("WHITE"), outline="")
 
