@@ -30,7 +30,7 @@ class ModuleEditRow(tk.Frame):
         dot = tk.Canvas(self, bg=theme.C("SURFACE"), width=S(14), height=S(14),
                         highlightthickness=0, bd=0)
         dot.pack(side="left", padx=(S(2), S(8)))
-        dot.create_rectangle(S(2), S(2), S(12), S(12), fill=color, outline="")
+        dot.create_oval(S(2), S(2), S(12), S(12), fill=color, outline="")
 
         PillButton(self, "×", on_delete, "plain", height=30, width=32, font_size=11,
                    parent_bg=SURFACE).pack(side="right", padx=(S(2), S(2)))
@@ -79,7 +79,7 @@ class TargetPreview(tk.Canvas):
         for i, item in enumerate(self.items):
             seg = max(S(3), usable * (max(0.0, item.get("target_min", 0)) / total))
             seg = min(seg, w - x)
-            round_rect(self, x, 0, x + seg, h, 0, item["color"], outline="")
+            round_rect(self, x, 0, x + seg, h, S(4), item["color"], outline="")
             if seg > S(34):
                 label = f"{int(item['target_min']) if float(item['target_min']).is_integer() else item['target_min']}"
                 ink = theme.C("BG") if theme.MODE == "dark" else theme.C("WHITE")

@@ -62,7 +62,7 @@ from store import Store, data_dir
 from tray import TrayIcon, TRAY_RESTORE, WINDOW_CLASS
 from theme import (
     ACCENT, BG, BORDER, HEADER, S, SURFACE, SURFACE_2, TEXT, TEXT_DIM, TEXT_FAINT,
-    fmt, font,
+    fmt, font, round_rect,
 )
 from timer_page import TimerPage
 from widgets import Chip, PillButton, Segmented, Toast, confirm, get_font
@@ -147,7 +147,7 @@ class Header(tk.Frame):
         self.after(20000, self._tick_clock)
 
     def _draw_logo(self, c):
-        c.create_rectangle(0, 0, S(34), S(34), fill=ACCENT, outline="")
+        round_rect(c, 0, 0, S(34), S(34), S(6), ACCENT, outline="")
         c.create_text(S(17), S(17), text="5", fill=theme.C("ACCENT_INK"),
                       font=get_font(20, "bold", "Bahnschrift Condensed"), anchor="center")
 
@@ -296,7 +296,7 @@ class App(tk.Tk):
             for attr in (20, 19):
                 ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, attr, ctypes.byref(val),
                                                            ctypes.sizeof(val))
-            corner = ctypes.c_int(1)
+            corner = ctypes.c_int(2)
             ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 33, ctypes.byref(corner),
                                                        ctypes.sizeof(corner))
         except Exception:

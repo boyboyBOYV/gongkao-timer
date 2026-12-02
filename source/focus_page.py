@@ -6,7 +6,7 @@ from tkinter import filedialog
 import theme
 from theme import (
     ACCENT, ACCENT_TEXT, AMBER, BG, BORDER_SOFT, FONT_DISPLAY, FONT_MONO, MINT, S,
-    SURFACE, SURFACE_2, TEXT, TEXT_DIM, TEXT_FAINT, fmt, font,
+    SURFACE, SURFACE_2, TEXT, TEXT_DIM, TEXT_FAINT, fmt, font, round_rect,
 )
 from widgets import Card, PillButton, ScrollFrame, ToggleSwitch, confirm, get_font
 
@@ -25,7 +25,8 @@ class WhitelistRow(tk.Frame):
         icon = tk.Canvas(self, bg=theme.C("SURFACE"), width=S(28), height=S(28),
                          highlightthickness=0, bd=0)
         icon.pack(side="left", padx=(S(2), S(10)))
-        icon.create_rectangle(S(3), S(3), S(25), S(25), fill=theme.C("ACCENT_SOFT"), outline="")
+        round_rect(icon, S(3), S(3), S(25), S(25), S(6),
+                   theme.C("ACCENT_SOFT"), outline="")
         icon.create_text(S(14), S(14), text="✓", fill=ACCENT_TEXT, font=get_font(11, "bold"))
         PillButton(self, "×", on_remove, "plain", height=28, width=30, font_size=10.5,
                    parent_bg=SURFACE).pack(side="right", padx=(S(4), S(2)))

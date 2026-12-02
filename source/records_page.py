@@ -68,11 +68,11 @@ class RunRow(tk.Canvas):
             return
         self.delete("all")
         if self.selected:
-            round_rect(self, 1, 1, w - 1, h - 1, 0, theme.C("ROW_ACTIVE_BG"),
+            round_rect(self, 1, 1, w - 1, h - 1, S(10), theme.C("ROW_ACTIVE_BG"),
                        outline=theme.C("ROW_ACTIVE_BORDER"), width=1)
-            self.create_rectangle(1, 1, S(4), h - 1, fill=theme.C("ACCENT"), outline="")
+            round_rect(self, 1, S(6), S(4), h - S(6), S(2), theme.C("ACCENT"), outline="")
         elif self.hover:
-            round_rect(self, 1, 1, w - 1, h - 1, 0, theme.C("ROW_HOVER_BG"))
+            round_rect(self, 1, 1, w - 1, h - 1, S(10), theme.C("ROW_HOVER_BG"))
         name_f = get_font(11.5, "bold" if self.selected else "normal")
         title = clip_text(name_f, self.run["name"], w - S(18))
         self.create_text(S(14), S(20), text=title,
@@ -94,7 +94,8 @@ class RunRow(tk.Canvas):
                              text=("↓ " if faster else "↑ ") + fmt(abs(self.delta)),
                              fill=MINT if faster else AMBER, font=get_font(9.5, "bold", FONT_MONO),
                              anchor="e")
-        self.create_line(S(12), h - S(1), w - S(12), h - S(1), fill=theme.C("BORDER_SOFT"))
+        if not self.selected:
+            self.create_line(S(12), h - S(1), w - S(12), h - S(1), fill=theme.C("BORDER_SOFT"))
 
 
 class EditRunDialog(tk.Toplevel):
@@ -310,18 +311,18 @@ class DetailPanel(tk.Canvas):
             y = top + i * row_h
             cy = y + row_h / 2 - S(1)
             color = m.get("_color", MODULE_COLORS[i % len(MODULE_COLORS)])
-            self.create_rectangle(S(4), cy - S(3), S(10), cy + S(3), fill=color, outline="")
+            self.create_oval(S(4), cy - S(3), S(10), cy + S(3), fill=color, outline="")
             name_f = get_font(10.2)
             name = clip_text(name_f, m["name"], cols["bar"] - S(30))
             self.create_text(S(16), cy, text=name, fill=TEXT_DIM, font=name_f, anchor="w")
 
             bx1, bx2 = cols["bar"], cols["pct"] - S(46)
             bh = S(5)
-            round_rect(self, bx1, cy - bh / 2, bx2, cy + bh / 2, 0, theme.C("TRACK"))
+            round_rect(self, bx1, cy - bh / 2, bx2, cy + bh / 2, S(2), theme.C("TRACK"))
             ratio = max(0.0, min(1.0, m["seconds"] / total))
             if ratio > 0:
                 round_rect(self, bx1, cy - bh / 2, max(bx1 + bh, bx1 + (bx2 - bx1) * ratio),
-                           cy + bh / 2, 0, color)
+                           cy + bh / 2, S(2), color)
             target = m.get("target") or 0
             if target and target / total < 1:
                 tx = bx1 + (bx2 - bx1) * (target / total)

@@ -72,11 +72,11 @@ class MiniBar(tk.Canvas):
         if w < 4:
             return
         self.delete("all")
-        self.create_rectangle(0, 0, w, h, fill=theme.C("TRACK"), outline="")
+        round_rect(self, 0, 0, w, h, S(2), theme.C("TRACK"), outline="")
         r = max(0.0, min(1.0, self.ratio))
         if r > 0:
-            self.create_rectangle(0, 0, max(S(4), w * r), h,
-                                  fill=AMBER if self.over else ACCENT, outline="")
+            round_rect(self, 0, 0, max(S(4), w * r), h, S(2),
+                       AMBER if self.over else ACCENT, outline="")
 
 
 class TargetTimeDialog(tk.Toplevel):
@@ -306,11 +306,11 @@ class TimerPage(tk.Frame):
         self.btn_targets.pack(side="right")
 
         # ---------------- action bar
-        self.action_bar = bar = tk.Frame(left, bg=BG)
-        bar.grid(row=4, column=0, sticky="ew", pady=(S(12), 0))
-        tm_rule = tk.Frame(bar, bg=TEXT, height=S(3))
-        tm_rule.pack(fill="x", pady=(0, S(10)))
-        self.action_row = row = tk.Frame(bar, bg=BG)
+        self.action_card = Card(left, pad=12, top_rule=True)
+        self.action_card.configure(height=S(76))
+        self.action_card.grid(row=4, column=0, sticky="ew", pady=(S(12), 0))
+        self.action_bar = bar = self.action_card.body
+        self.action_row = row = tk.Frame(bar, bg=SURFACE)
         row.pack(fill="x")
         self.btn_start = PillButton(row, "开始计时", self.toggle_start, "primary",
                                     height=46, width=120, font_size=13)
