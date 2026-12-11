@@ -98,10 +98,9 @@ def resource_path(name):
 
 
 class Header(tk.Frame):
-    def __init__(self, master, on_tab, initial=0, theme_mode="dark", on_theme=None):
+    def __init__(self, master, on_tab, initial=0):
         super().__init__(master, bg=HEADER, height=S(66))
         self.pack_propagate(False)
-        self.theme_mode = theme_mode
 
         left = tk.Frame(self, bg=HEADER)
         left.pack(side="left", padx=(S(22), 0))
@@ -120,10 +119,6 @@ class Header(tk.Frame):
         right.pack(side="right", padx=(0, S(20)))
         self.clock = tk.Label(right, bg=HEADER, fg=TEXT_FAINT, font=get_font(9.5), anchor="e")
         self.clock.pack(side="left", padx=(0, S(14)))
-        self.theme_btn = PillButton(right, "日间" if theme_mode == "dark" else "夜间",
-                                    on_theme, "ghost", height=30, width=56,
-                                    font_size=9.5, parent_bg=HEADER)
-        self.theme_btn.pack(side="left")
 
         nav_holder = tk.Frame(self, bg=HEADER)
         nav_holder.pack(side="left", fill="both", expand=True)
@@ -135,10 +130,6 @@ class Header(tk.Frame):
         line = tk.Frame(self, bg=theme.C("BORDER_SOFT"), height=1)
         line.place(relx=0, rely=1.0, anchor="sw", relwidth=1.0)
 
-    def set_theme(self, mode):
-        self.theme_mode = mode
-        self.theme_btn.set_text("日间" if mode == "dark" else "夜间")
-
     def _tick_clock(self):
         now = time.localtime()
         week = "日一二三四五六"[now.tm_wday]
@@ -148,7 +139,7 @@ class Header(tk.Frame):
 
     def _draw_logo(self, c):
         round_rect(c, 0, 0, S(34), S(34), S(11), ACCENT, outline="")
-        c.create_line(S(13), S(2), S(23), S(2), fill="#FF9A93", width=1)
+        c.create_line(S(13), S(2), S(23), S(2), fill="#9CC9FF", width=1)
         c.create_text(S(17), S(17), text="5", fill=theme.C("ACCENT_INK"),
                       font=get_font(19, "bold", FONT_UI), anchor="center")
 
@@ -174,10 +165,8 @@ class App(tk.Tk):
         self._tray_hidden = False
         self._quitting = False
         self.focus_guard = FocusGuard(self)
-        self.theme_mode = self.store.state.get("ui", {}).get("theme", "dark")
-        if self.theme_mode not in ("dark", "light"):
-            self.theme_mode = "dark"
-        theme.set_mode(self.theme_mode)
+        self.theme_mode = "light"  # blue-white is the only theme now
+        theme.set_mode("light")
         theme.sync_imports()
         self.configure(bg=theme.C("BG"))
         self.title(APP_TITLE)
@@ -189,8 +178,7 @@ class App(tk.Tk):
             pass
 
         self._page = "timer"
-        self.header = Header(self, self._on_nav, initial=0, theme_mode=self.theme_mode,
-                             on_theme=self.toggle_theme)
+        self.header = Header(self, self._on_nav, initial=0)
         self.header.pack(fill="x")
         self.page_host = tk.Frame(self, bg=theme.C("BG"))
         self.page_host.pack(fill="both", expand=True)
@@ -239,9 +227,6 @@ class App(tk.Tk):
         self.show_page(start_page if start_page in ("timer", "focus", "records", "settings")
                        else "timer")
         _boot_log("App: ready")
-        want_theme = os.environ.get("GKT_THEME", "")
-        if want_theme in ("dark", "light") and want_theme != self.theme_mode:
-            self.after(250, self.toggle_theme)
         if os.environ.get("GKT_AUTOSTART"):
             self.after(900, self._dev_start)
 
@@ -300,6 +285,21 @@ class App(tk.Tk):
             corner = ctypes.c_int(2)
             ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 33, ctypes.byref(corner),
                                                        ctypes.sizeof(corner))
+
+            def _ref(hexstr):
+                h = hexstr.lstrip("#")
+                r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+                return r | (g << 8) | (b << 16)
+
+            # Win11: paint the native caption with our own palette so the
+            # system accent colour does not clash with the blue-white UI.
+            for attr, key in ((35, "BG"), (36, "TEXT"), (34, "BORDER")):
+                try:
+                    col = ctypes.c_int(_ref(theme.C(key)))
+                    ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, attr, ctypes.byref(col),
+                                                               ctypes.sizeof(col))
+                except Exception:
+                    pass
         except Exception:
             pass
 
@@ -376,21 +376,6 @@ class App(tk.Tk):
     # ------------------------------------------------------------------ pages
     def _on_nav(self, idx):
         self.show_page(["timer", "focus", "records", "settings"][idx])
-
-    def toggle_theme(self):
-        new_mode = "light" if self.theme_mode == "dark" else "dark"
-        self.theme_mode = new_mode
-        self.store.state.setdefault("ui", {})["theme"] = new_mode
-        self.store.save()
-        theme.apply_mode(new_mode, root=self)
-        self.configure(bg=theme.C("BG"))
-        self.page_host.configure(bg=theme.C("BG"))
-        self.header.set_theme(new_mode)
-        self._apply_titlebar()
-        self.timer_page._refresh(force=True)
-        self.records_page.refresh(select_id=self.records_page.selected_id, keep=True)
-        self.focus_page.refresh()
-        self.toast("已切换到日间模式" if new_mode == "light" else "已切换到夜间模式", "info")
 
     def show_page(self, name, remember=True):
         pages = getattr(self, "_pages", {

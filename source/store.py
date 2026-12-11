@@ -66,7 +66,7 @@ def _default_state():
         "total_target_min": preset["total_min"],
         "modules": copy.deepcopy(preset["modules"]),
         "runs": [],
-        "ui": {"theme": "dark"},
+        "ui": {"theme": "light"},
         "focus": {"enabled": False, "whitelist": copy.deepcopy(DEFAULT_WHITELIST),
                   "blocked": 0},
     }

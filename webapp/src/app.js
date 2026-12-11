@@ -174,7 +174,7 @@ function defaultState() {
     totalTargetMin: 120,
     modules: presetModules('行测'),
     runs: [],
-    ui: { theme: 'dark', wake: true, lastSaved: 0 },
+    ui: { theme: 'light', wake: true, lastSaved: 0 },
     focus: { enabled: false, totalLeft: 0, totalLeftSeconds: 0, runLeft: 0, runLeftSeconds: 0, desktop: defaultDesktopFocus() },
     timer: null,
   };
@@ -289,7 +289,7 @@ function normalizeState(raw, includeTimer = false) {
     modules,
     runs,
     ui: {
-      theme: ui.theme === 'light' ? 'light' : 'dark',
+      theme: 'light',
       wake: ui.wake !== false,
       lastSaved: num(ui.lastSaved, 0),
     },
@@ -819,25 +819,13 @@ function navigate(name, { push = true } = {}) {
   updateHeader();
 }
 
-function applyTheme(mode, announce = false) {
-  const safe = mode === 'light' ? 'light' : 'dark';
-  state.ui.theme = safe;
-  document.documentElement.dataset.theme = safe;
+function applyTheme() {
+  // Blue-white is the only theme: keep the attribute for CSS hooks and stop
+  // any saved dark preference from bringing the night palette back.
+  state.ui.theme = 'light';
+  document.documentElement.dataset.theme = 'light';
   const meta = document.getElementById('themeColorMeta');
-  if (meta) meta.setAttribute('content', safe === 'dark' ? '#05060A' : '#F2F3F7');
-  document.getElementById('iconMoon').toggleAttribute('hidden', safe === 'light');
-  document.getElementById('iconSun').toggleAttribute('hidden', safe === 'dark');
-  const btn = document.getElementById('themeToggle');
-  if (btn) {
-    btn.title = safe === 'dark' ? '切换到日间模式' : '切换到夜间模式';
-    btn.setAttribute('aria-label', btn.title);
-  }
-  if (announce) {
-    saveState();
-    if (currentView === 'records') renderRecords();
-    else if (currentView === 'settings') renderSettings();
-    toast(safe === 'light' ? '已切换到日间模式' : '已切换到夜间模式', 'info');
-  }
+  if (meta) meta.setAttribute('content', '#F4F7FC');
 }
 
 /* ------------------------------------------------------------ install */
@@ -1969,13 +1957,6 @@ function renderSettings() {
           </div>
           <div class="data-divider"></div>
           <div class="appearance-row">
-            <div class="appearance-copy"><strong>外观</strong><span>日间更适合白天，夜间更省眼。</span></div>
-            <div class="seg seg-soft" id="themeSeg" role="group" aria-label="主题">
-              <button type="button" data-theme-mode="dark" aria-pressed="${state.ui.theme === 'dark'}">夜间</button>
-              <button type="button" data-theme-mode="light" aria-pressed="${state.ui.theme === 'light'}">日间</button>
-            </div>
-          </div>
-          <div class="appearance-row">
             <div class="appearance-copy"><strong>计时中保持屏幕常亮</strong><span>支持 Wake Lock 的设备上，避免边做题边黑屏。</span></div>
             <button class="switch" type="button" id="wakeToggle" role="switch" aria-checked="${state.ui.wake}" aria-label="计时中保持屏幕常亮"></button>
           </div>
@@ -1984,7 +1965,7 @@ function renderSettings() {
             <p>${installed ? '从主屏幕图标打开时，即使断网也能使用。' : '添加后可以像 App 一样全屏打开，并且离线可用。'}</p>
             <button class="btn btn-soft btn-sm" type="button" id="installBtn">${ICONS.install}${installed ? '查看说明' : '安装说明'}</button>
           </div>
-          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.2.0 · 与桌面版 v1.9 数据格式互通<br>${storageText}</div>
+          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.3.0 · 与桌面版 v2.0 数据格式互通<br>${storageText}</div>
         </section>
       </div>
     </div>`;
@@ -2065,12 +2046,6 @@ function renderSettings() {
   document.getElementById('importJsonBtn')?.addEventListener('click', () => document.getElementById('importFile').click());
   document.getElementById('exportCsvSettingsBtn')?.addEventListener('click', exportCSV);
   document.getElementById('clearHistoryBtn')?.addEventListener('click', clearHistory);
-  $$('#themeSeg button').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyTheme(btn.dataset.themeMode, true);
-      renderSettings();
-    });
-  });
   document.getElementById('wakeToggle')?.addEventListener('click', () => {
     state.ui.wake = !state.ui.wake;
     saveState();
@@ -2262,7 +2237,7 @@ async function handleImportFile(event) {
     draft = null;
     recordsFilter = '全部';
     recordsRange = '10';
-    applyTheme(state.ui.theme, false);
+    applyTheme();
     saveState();
     T = makeTimerFromState();
     renderTimer();
@@ -2307,9 +2282,6 @@ function bindChrome() {
     });
   });
   document.getElementById('liveChip')?.addEventListener('click', () => navigate('timer'));
-  document.getElementById('themeToggle')?.addEventListener('click', () => {
-    applyTheme(state.ui.theme === 'dark' ? 'light' : 'dark', true);
-  });
   document.getElementById('installBannerBtn')?.addEventListener('click', openInstallModal);
   document.getElementById('installBannerClose')?.addEventListener('click', () => {
     document.getElementById('installBanner').hidden = true;
@@ -2400,7 +2372,7 @@ function ensureWakeLock() {
 
 function boot() {
   state = loadState();
-  applyTheme(state.ui.theme, false);
+  applyTheme();
   T = makeTimerFromState();
   bindChrome();
   const initial = location.hash.replace('#', '');

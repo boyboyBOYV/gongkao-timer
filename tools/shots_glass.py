@@ -69,30 +69,15 @@ app = App()
 app.geometry("1280x820")
 app.update()
 settle(app, 0.9)
-if app.theme_mode != "dark":
-    app.toggle_theme()
 app.toaster._hide()
 settle(app, 0.4)
 
 tag = sys.argv[1] if len(sys.argv) > 1 else "x"
 for page, name in [
-    ("timer", f"{tag}-timer-dark.png"),
-    ("records", f"{tag}-records-dark.png"),
-    ("settings", f"{tag}-settings-dark.png"),
-]:
-    app.show_page(page)
-    if page == "records" and app.store.runs():
-        app.records_page.refresh(select_id=app.store.runs()[-1]["id"])
-    shot(app, name)
-
-app.show_page("timer")
-app.toggle_theme()
-app.toaster._hide()
-settle(app, 0.5)
-for page, name in [
-    ("timer", f"{tag}-timer-light.png"),
-    ("records", f"{tag}-records-light.png"),
-    ("settings", f"{tag}-settings-light.png"),
+    ("timer", f"{tag}-timer.png"),
+    ("records", f"{tag}-records.png"),
+    ("settings", f"{tag}-settings.png"),
+    ("focus", f"{tag}-focus.png"),
 ]:
     app.show_page(page)
     if page == "records" and app.store.runs():

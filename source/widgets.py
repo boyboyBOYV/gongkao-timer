@@ -1,4 +1,4 @@
-"""Reusable dark-theme widgets drawn on tkinter canvases."""
+"""Reusable blue-white widgets drawn on tkinter canvases."""
 import math
 import time
 import tkinter as tk

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#05060A" id="themeColorMeta">
+  <meta name="theme-color" content="#F4F7FC" id="themeColorMeta">
   <meta name="color-scheme" content="dark light">
   <meta name="description" content="5ive的考公计时器离线网页版：行测、申论、公安分模块计时，套题记录与得分趋势，数据只存在本机，可添加到主屏幕离线使用。">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,92 +16,92 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <style>
-/* Hallmark · tokens · theme: Liquid Glass · redesign: full · scope: app
- * Apple system palette: near-black glass at night, frosted white by day,
- * one system red for action. The desktop palette in source/theme.py mirrors
- * these values; change both together. */
+/* Hallmark · tokens · theme: Blue Glass · scope: app
+ * One blue-and-white palette: cool paper ground, white glass cards, one Apple
+ * blue for action. There is no night mode any more, so these are the only
+ * values; source/theme.py mirrors them for the desktop build. */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* ground: near-black, with three slow colour washes behind the glass */
-  --bg: #090A0F;
-  --bg-top: #05060A;
-  --bg-mid: #0B0C12;
-  --bg-bottom: #05060A;
-  --vignette: rgba(0, 0, 0, .55);
-  --bg-soft: #0A0C12;
-  --mesh-1: rgba(255, 69, 58, .09);
-  --mesh-2: rgba(92, 94, 224, .12);
-  --mesh-3: rgba(64, 200, 224, .07);
-  --header: rgba(8, 10, 16, .56);
+  /* ground: cool paper with three slow blue washes behind the glass */
+  --bg: #F4F7FC;
+  --bg-top: #FBFDFF;
+  --bg-mid: #F2F6FD;
+  --bg-bottom: #E8EFFA;
+  --vignette: rgba(24, 52, 102, .10);
+  --bg-soft: #FFFFFF;
+  --mesh-1: rgba(10, 132, 255, .16);
+  --mesh-2: rgba(90, 200, 250, .16);
+  --mesh-3: rgba(94, 92, 230, .10);
+  --header: rgba(255, 255, 255, .68);
 
   /* glass */
-  --surface: rgba(255, 255, 255, .055);
-  --surface-2: rgba(255, 255, 255, .085);
-  --surface-3: rgba(255, 255, 255, .12);
-  --surface-raise: rgba(255, 255, 255, .10);
-  --input: rgba(255, 255, 255, .06);
-  --glass-sheen: rgba(255, 255, 255, .16);
-  --glass-edge: rgba(255, 255, 255, .17);
-  --glass-edge-soft: rgba(255, 255, 255, .075);
-  --glass-fill-top: rgba(255, 255, 255, .125);
-  --glass-fill-mid: rgba(255, 255, 255, .065);
-  --glass-fill-low: rgba(255, 255, 255, .04);
+  --surface: rgba(255, 255, 255, .78);
+  --surface-2: rgba(16, 58, 116, .07);
+  --surface-3: rgba(16, 58, 116, .12);
+  --surface-raise: #FFFFFF;
+  --input: rgba(16, 58, 116, .06);
+  --glass-sheen: rgba(255, 255, 255, .96);
+  --glass-edge: rgba(255, 255, 255, .92);
+  --glass-edge-soft: rgba(16, 42, 84, .10);
+  --glass-fill-top: rgba(255, 255, 255, .94);
+  --glass-fill-mid: rgba(255, 255, 255, .80);
+  --glass-fill-low: rgba(255, 255, 255, .68);
 
   /* ink */
-  --text: #F5F5F7;
-  --dim: rgba(235, 235, 245, .74);
-  --faint: rgba(235, 235, 245, .46);
-  --border: rgba(255, 255, 255, .14);
-  --border-soft: rgba(255, 255, 255, .075);
+  --text: #0C1B33;
+  --dim: rgba(22, 41, 71, .74);
+  --faint: rgba(22, 41, 71, .48);
+  --border: rgba(16, 42, 84, .14);
+  --border-soft: rgba(16, 42, 84, .09);
 
-  /* accent: Apple system red */
-  --accent: #FF453A;
-  --accent-hover: #FF6961;
-  --accent-press: #E0352B;
-  --accent-text: #FF8177;
-  --accent-soft: rgba(255, 69, 58, .16);
+  /* accent: Apple blue */
+  --accent: #0071E3;
+  --accent-hover: #1A82F0;
+  --accent-press: #0060BF;
+  --accent-text: #0066CC;
+  --accent-soft: rgba(0, 113, 227, .10);
   --accent-ink: #FFFFFF;
-  --mint: #30D158;
-  --mint-soft: rgba(48, 209, 88, .16);
-  --amber: #FF9F0A;
-  --amber-soft: rgba(255, 159, 10, .16);
-  --danger: #FF453A;
-  --danger-soft: rgba(255, 69, 58, .16);
+  --mint: #34C759;
+  --mint-soft: rgba(52, 199, 89, .12);
+  --amber: #FF9500;
+  --amber-soft: rgba(255, 149, 0, .12);
+  --danger: #FF3B30;
+  --danger-soft: rgba(255, 59, 48, .10);
   --danger-ink: #FFFFFF;
 
   /* rows, tracks, charts */
-  --track: rgba(255, 255, 255, .12);
-  --row-active: rgba(255, 69, 58, .13);
-  --row-active-border: rgba(255, 69, 58, .32);
-  --row-hover: rgba(255, 255, 255, .06);
-  --chart-grid: rgba(255, 255, 255, .08);
-  --chart-baseline: rgba(255, 255, 255, .2);
-  --chart-total: #F5F5F7;
-  --target-line: rgba(255, 159, 10, .55);
-  --target-text: #FFB340;
-  --dot-muted: rgba(255, 255, 255, .28);
-  --rule-strong: rgba(255, 255, 255, .18);
+  --track: rgba(16, 42, 84, .12);
+  --row-active: rgba(0, 113, 227, .09);
+  --row-active-border: rgba(0, 113, 227, .30);
+  --row-hover: rgba(0, 113, 227, .06);
+  --chart-grid: rgba(16, 42, 84, .10);
+  --chart-baseline: rgba(16, 42, 84, .22);
+  --chart-total: #0C1B33;
+  --target-line: rgba(255, 149, 0, .62);
+  --target-text: #A65200;
+  --dot-muted: rgba(16, 42, 84, .26);
+  --rule-strong: rgba(16, 42, 84, .18);
 
   /* module coding: Apple system palette, not a rainbow */
-  --m0: #FF9F0A;
-  --m1: #0A84FF;
-  --m2: #BF5AF2;
-  --m3: #40C8E0;
-  --m4: #30D158;
+  --m0: #FF9500;
+  --m1: #007AFF;
+  --m2: #AF52DE;
+  --m3: #32ADE6;
+  --m4: #34C759;
   --m5: #8E8E93;
-  --m6: #FF375F;
-  --m7: #5E5CE6;
+  --m6: #FF2D55;
+  --m7: #5856D6;
 
   /* chrome */
-  --shadow: 0 44px 90px -44px rgba(0, 0, 0, .95), 0 2px 10px rgba(0, 0, 0, .45);
-  --shadow-soft: 0 28px 60px -38px rgba(0, 0, 0, .95), 0 1px 3px rgba(0, 0, 0, .3);
-  --shadow-lift: 0 36px 72px -34px rgba(0, 0, 0, .95), 0 2px 8px rgba(0, 0, 0, .32);
-  --overlay: rgba(3, 4, 8, .52);
-  --focus-ring: 0 0 0 3px rgba(255, 69, 58, .34);
-  --disabled-bg: rgba(255, 255, 255, .045);
-  --disabled-fg: rgba(235, 235, 245, .32);
+  --shadow: 0 40px 80px -40px rgba(20, 50, 100, .38), 0 1px 3px rgba(20, 50, 100, .10);
+  --shadow-soft: 0 24px 50px -34px rgba(20, 50, 100, .34), 0 1px 2px rgba(20, 50, 100, .07);
+  --shadow-lift: 0 34px 68px -34px rgba(20, 50, 100, .38), 0 2px 6px rgba(20, 50, 100, .08);
+  --overlay: rgba(12, 30, 60, .30);
+  --focus-ring: 0 0 0 3px rgba(0, 113, 227, .26);
+  --disabled-bg: rgba(16, 42, 84, .08);
+  --disabled-fg: rgba(22, 41, 71, .38);
 
   /* type: SF first, then the closest thing each OS has */
   --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont,
@@ -125,82 +125,6 @@
   /* motion */
   --ease-spring: cubic-bezier(.32, .72, 0, 1);
   --ease-out: cubic-bezier(.22, 1, .36, 1);
-}
-
-[data-theme="light"] {
-  color-scheme: light;
-
-  --bg: #F2F3F7;
-  --bg-top: #FBFCFE;
-  --bg-mid: #F4F5FA;
-  --bg-bottom: #EDEFF6;
-  --vignette: rgba(64, 64, 88, .12);
-  --bg-soft: #FFFFFF;
-  --mesh-1: rgba(255, 59, 48, .10);
-  --mesh-2: rgba(88, 86, 214, .12);
-  --mesh-3: rgba(48, 176, 199, .10);
-  --header: rgba(255, 255, 255, .62);
-
-  --surface: rgba(255, 255, 255, .72);
-  --surface-2: rgba(120, 120, 128, .10);
-  --surface-3: rgba(120, 120, 128, .16);
-  --surface-raise: rgba(255, 255, 255, .92);
-  --input: rgba(120, 120, 128, .08);
-  --glass-sheen: rgba(255, 255, 255, .95);
-  --glass-edge: rgba(255, 255, 255, .9);
-  --glass-edge-soft: rgba(60, 60, 67, .08);
-  --glass-fill-top: rgba(255, 255, 255, .92);
-  --glass-fill-mid: rgba(255, 255, 255, .78);
-  --glass-fill-low: rgba(255, 255, 255, .66);
-
-  --text: #1D1D1F;
-  --dim: rgba(60, 60, 67, .78);
-  --faint: rgba(60, 60, 67, .52);
-  --border: rgba(60, 60, 67, .14);
-  --border-soft: rgba(60, 60, 67, .09);
-
-  --accent: #FF3B30;
-  --accent-hover: #FF5A4F;
-  --accent-press: #E02D22;
-  --accent-text: #D70015;
-  --accent-soft: rgba(255, 59, 48, .10);
-  --accent-ink: #FFFFFF;
-  --mint: #34C759;
-  --mint-soft: rgba(52, 199, 89, .12);
-  --amber: #FF9500;
-  --amber-soft: rgba(255, 149, 0, .12);
-  --danger: #FF3B30;
-  --danger-soft: rgba(255, 59, 48, .10);
-  --danger-ink: #FFFFFF;
-
-  --track: rgba(60, 60, 67, .12);
-  --row-active: rgba(255, 59, 48, .08);
-  --row-active-border: rgba(255, 59, 48, .26);
-  --row-hover: rgba(120, 120, 128, .08);
-  --chart-grid: rgba(60, 60, 67, .1);
-  --chart-baseline: rgba(60, 60, 67, .22);
-  --chart-total: #1D1D1F;
-  --target-line: rgba(255, 149, 0, .6);
-  --target-text: #B25000;
-  --dot-muted: rgba(60, 60, 67, .26);
-  --rule-strong: rgba(60, 60, 67, .18);
-
-  --m0: #FF9500;
-  --m1: #007AFF;
-  --m2: #AF52DE;
-  --m3: #30B0C7;
-  --m4: #34C759;
-  --m5: #8E8E93;
-  --m6: #FF2D55;
-  --m7: #5856D6;
-
-  --shadow: 0 40px 80px -40px rgba(50, 50, 70, .42), 0 1px 3px rgba(50, 50, 70, .10);
-  --shadow-soft: 0 24px 50px -34px rgba(50, 50, 70, .38), 0 1px 2px rgba(50, 50, 70, .07);
-  --shadow-lift: 0 34px 68px -34px rgba(50, 50, 70, .40), 0 2px 6px rgba(50, 50, 70, .08);
-  --overlay: rgba(30, 30, 40, .28);
-  --focus-ring: 0 0 0 3px rgba(255, 59, 48, .26);
-  --disabled-bg: rgba(120, 120, 128, .10);
-  --disabled-fg: rgba(60, 60, 67, .38);
 }
 
 /* Hallmark · shape: app screen · genre: editorial · theme: Manifesto (deal 2/3, seed prompt-e3c7·203ae8fb·2026-12-02·r0) · redesign: full
@@ -1569,7 +1493,7 @@ input:focus-visible,
   letter-spacing: -.018em;
 }
 .brand-sub { font-size: 10.5px; letter-spacing: .005em; }
-.logo-mark { width: 38px; height: 38px; filter: drop-shadow(0 8px 16px rgba(255, 69, 58, .32)); }
+.logo-mark { width: 38px; height: 38px; filter: drop-shadow(0 8px 16px rgba(0, 113, 227, .30)); }
 
 .nav {
   position: relative;
@@ -1617,7 +1541,7 @@ input:focus-visible,
   height: 5px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 3px rgba(255, 69, 58, .18);
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, .18);
 }
 .nav-link.is-running .nav-dot { display: inline-block; }
 
@@ -1647,7 +1571,7 @@ input:focus-visible,
   transition: background .25s, border-color .25s, color .25s;
 }
 .live-chip[data-state="running"] {
-  border-color: rgba(255, 69, 58, .34);
+  border-color: rgba(0, 113, 227, .34);
   background: var(--accent-soft);
   color: var(--accent-text);
 }
@@ -1655,8 +1579,8 @@ input:focus-visible,
 .live-dot { width: 6px; height: 6px; border-radius: 50%; }
 .live-chip[data-state="running"] .live-dot { animation: livePulse 1.8s var(--ease-out) infinite; }
 @keyframes livePulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255, 69, 58, .45); }
-  50% { opacity: .65; box-shadow: 0 0 0 5px rgba(255, 69, 58, 0); }
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0, 113, 227, .45); }
+  50% { opacity: .65; box-shadow: 0 0 0 5px rgba(0, 113, 227, 0); }
 }
 
 .header-date { font-size: 11px; letter-spacing: .01em; }
@@ -1691,12 +1615,12 @@ input:focus-visible,
 .total-card {
   padding-top: 18px;
   background-image:
-    radial-gradient(110% 150% at 2% 0%, rgba(255, 69, 58, .13), transparent 56%),
+    radial-gradient(110% 150% at 2% 0%, rgba(0, 113, 227, .14), transparent 56%),
     linear-gradient(180deg, var(--glass-fill-top), var(--glass-fill-mid) 46%, var(--glass-fill-low));
 }
 [data-theme="light"] .total-card {
   background-image:
-    radial-gradient(120% 160% at 4% 0%, rgba(255, 59, 48, .09), transparent 58%),
+    radial-gradient(120% 160% at 4% 0%, rgba(10, 132, 255, .12), transparent 58%),
     linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(255, 255, 255, .82));
 }
 
@@ -1740,7 +1664,7 @@ input:focus-visible,
 .total-head { padding-bottom: 10px; border-bottom: 1px solid var(--border-soft); }
 .active-status { border-top: 1px solid var(--border-soft); }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; }
-.status-dot.live { outline: 0; box-shadow: 0 0 0 4px rgba(255, 69, 58, .18); background: var(--accent); }
+.status-dot.live { outline: 0; box-shadow: 0 0 0 4px rgba(0, 113, 227, .18); background: var(--accent); }
 
 /* ------------------------------------------------------------ controls */
 
@@ -1758,17 +1682,17 @@ input:focus-visible,
 .btn svg { width: 17px; height: 17px; }
 
 .btn-primary {
-  background-image: linear-gradient(180deg, #FF7167 0%, #FF453A 52%, #E8382D 100%);
+  background-image: linear-gradient(180deg, #4AA3FF 0%, #0071E3 52%, #0060BF 100%);
   border-color: rgba(255, 255, 255, .16);
   color: #fff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), inset 0 -1px 0 rgba(0, 0, 0, .10),
-              0 12px 26px -14px rgba(255, 69, 58, .85);
+              0 12px 26px -14px rgba(0, 113, 227, .85);
 }
 .btn-primary:hover:not(:disabled) {
   background-image: linear-gradient(180deg, #FF8078 0%, #FF5A50 52%, #EF4034 100%);
 }
 .btn-primary:active:not(:disabled) {
-  background-image: linear-gradient(180deg, #F2554A 0%, #E8382D 52%, #CD2B21 100%);
+  background-image: linear-gradient(180deg, #3D97F5 0%, #0062C4 52%, #004F9E 100%);
 }
 
 .btn-soft {
@@ -1809,7 +1733,7 @@ input:focus-visible,
 }
 .input:hover { border-color: var(--border); }
 .input:focus {
-  border-color: rgba(255, 69, 58, .5);
+  border-color: rgba(0, 113, 227, .55);
   background: var(--surface-2);
   outline: 0;
   box-shadow: var(--focus-ring);
@@ -1864,7 +1788,7 @@ input:focus-visible,
   font-size: 11px;
   font-weight: 500;
 }
-.chip-accent { border-color: rgba(255, 69, 58, .34); background: var(--accent-soft); color: var(--accent-text); }
+.chip-accent { border-color: rgba(0, 113, 227, .34); background: var(--accent-soft); color: var(--accent-text); }
 .chip-mint { border-color: var(--border); color: var(--text); }
 .chip-amber { border-color: rgba(255, 159, 10, .34); background: var(--amber-soft); color: var(--amber); }
 .chip-dot { width: 6px; height: 6px; border-radius: 50%; }
@@ -1937,8 +1861,8 @@ input:focus-visible,
   border-radius: var(--radius-pill);
   padding: 1px 7px;
   font-size: 9.5px;
-  border: 1px solid rgba(255, 69, 58, .36);
-  background: rgba(255, 69, 58, .12);
+  border: 1px solid rgba(0, 113, 227, .36);
+  background: rgba(0, 113, 227, .10);
   color: var(--accent-text);
 }
 .module-bar {
@@ -2253,6 +2177,34 @@ input:focus-visible,
   box-shadow: 0 1px 3px rgba(50, 50, 70, .16), 0 4px 12px -8px rgba(50, 50, 70, .35);
 }
 .history-card { min-height: 440px; }
+/* ---------------------------------------------------------------- blue-white pass */
+/* 蓝白主题：导航胶囊用浅蓝底 + 纯白滑块，保证选中态清晰可见 */
+.nav {
+  background: rgba(16, 58, 116, .06);
+  border-color: rgba(16, 42, 84, .08);
+}
+.nav-thumb,
+[data-theme="light"] .nav-thumb {
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(20, 50, 100, .16), 0 8px 20px -14px rgba(20, 50, 100, .55);
+}
+.nav-link[aria-current="page"],
+[data-theme="light"] .nav-link[aria-current="page"] {
+  color: var(--accent-text);
+}
+.nav-link:hover { background: rgba(255, 255, 255, .55); }
+@media (max-width: 520px) {
+  .timer-actions { gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+  .timer-actions .btn { min-height: 46px; padding: 0 10px; gap: 6px; font-size: 12px; }
+  .timer-actions .btn-start { flex: 1 1 auto; min-width: 0; }
+  .timer-actions .btn-next { flex: 0 1 auto; min-width: 0; }
+  .timer-actions .btn-reset { flex: 0 0 44px; min-width: 0; }
+  .timer-actions .btn-end { flex: 0 0 auto; }
+  .timer-actions .spacer { display: none; }
+}@media (max-width: 520px) {
+  .nav { display: flex; width: 100%; padding: 4px; }
+  .nav-link { flex: 1 1 0; justify-content: center; padding: 0 8px; }
+}
   </style>
 </head>
 <body>
@@ -2262,9 +2214,9 @@ input:focus-visible,
         <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true">
           <defs>
             <linearGradient id="logoFace" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#FF7167"/>
-              <stop offset=".55" stop-color="#FF453A"/>
-              <stop offset="1" stop-color="#E8382D"/>
+              <stop offset="0" stop-color="#5AC8FA"/>
+              <stop offset=".55" stop-color="#0071E3"/>
+              <stop offset="1" stop-color="#0A5BC4"/>
             </linearGradient>
           </defs>
           <rect x=".5" y=".5" width="39" height="39" rx="12" fill="url(#logoFace)"/>
@@ -2294,15 +2246,6 @@ input:focus-visible,
         <span class="header-date" id="dateLabel"></span>
         <button class="live-chip" id="liveChip" type="button" data-state="idle" title="回到计时页">
           <span class="live-dot" aria-hidden="true"></span><span id="liveText">计时中</span>
-        </button>
-        <button class="icon-btn" id="themeToggle" type="button" aria-label="切换日间 / 夜间模式" title="切换日间 / 夜间">
-          <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.8A9 9 0 1 1 11.2 3a7.2 7.2 0 0 0 9.8 9.8Z"/>
-          </svg>
-          <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-            <circle cx="12" cy="12" r="4.2"/>
-            <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7L4.9 19.1"/>
-          </svg>
         </button>
       </div>
     </div>
@@ -2523,7 +2466,7 @@ function defaultState() {
     totalTargetMin: 120,
     modules: presetModules('行测'),
     runs: [],
-    ui: { theme: 'dark', wake: true, lastSaved: 0 },
+    ui: { theme: 'light', wake: true, lastSaved: 0 },
     focus: { enabled: false, totalLeft: 0, totalLeftSeconds: 0, runLeft: 0, runLeftSeconds: 0, desktop: defaultDesktopFocus() },
     timer: null,
   };
@@ -2638,7 +2581,7 @@ function normalizeState(raw, includeTimer = false) {
     modules,
     runs,
     ui: {
-      theme: ui.theme === 'light' ? 'light' : 'dark',
+      theme: 'light',
       wake: ui.wake !== false,
       lastSaved: num(ui.lastSaved, 0),
     },
@@ -3168,25 +3111,13 @@ function navigate(name, { push = true } = {}) {
   updateHeader();
 }
 
-function applyTheme(mode, announce = false) {
-  const safe = mode === 'light' ? 'light' : 'dark';
-  state.ui.theme = safe;
-  document.documentElement.dataset.theme = safe;
+function applyTheme() {
+  // Blue-white is the only theme: keep the attribute for CSS hooks and stop
+  // any saved dark preference from bringing the night palette back.
+  state.ui.theme = 'light';
+  document.documentElement.dataset.theme = 'light';
   const meta = document.getElementById('themeColorMeta');
-  if (meta) meta.setAttribute('content', safe === 'dark' ? '#05060A' : '#F2F3F7');
-  document.getElementById('iconMoon').toggleAttribute('hidden', safe === 'light');
-  document.getElementById('iconSun').toggleAttribute('hidden', safe === 'dark');
-  const btn = document.getElementById('themeToggle');
-  if (btn) {
-    btn.title = safe === 'dark' ? '切换到日间模式' : '切换到夜间模式';
-    btn.setAttribute('aria-label', btn.title);
-  }
-  if (announce) {
-    saveState();
-    if (currentView === 'records') renderRecords();
-    else if (currentView === 'settings') renderSettings();
-    toast(safe === 'light' ? '已切换到日间模式' : '已切换到夜间模式', 'info');
-  }
+  if (meta) meta.setAttribute('content', '#F4F7FC');
 }
 
 /* ------------------------------------------------------------ install */
@@ -4318,13 +4249,6 @@ function renderSettings() {
           </div>
           <div class="data-divider"></div>
           <div class="appearance-row">
-            <div class="appearance-copy"><strong>外观</strong><span>日间更适合白天，夜间更省眼。</span></div>
-            <div class="seg seg-soft" id="themeSeg" role="group" aria-label="主题">
-              <button type="button" data-theme-mode="dark" aria-pressed="${state.ui.theme === 'dark'}">夜间</button>
-              <button type="button" data-theme-mode="light" aria-pressed="${state.ui.theme === 'light'}">日间</button>
-            </div>
-          </div>
-          <div class="appearance-row">
             <div class="appearance-copy"><strong>计时中保持屏幕常亮</strong><span>支持 Wake Lock 的设备上，避免边做题边黑屏。</span></div>
             <button class="switch" type="button" id="wakeToggle" role="switch" aria-checked="${state.ui.wake}" aria-label="计时中保持屏幕常亮"></button>
           </div>
@@ -4333,7 +4257,7 @@ function renderSettings() {
             <p>${installed ? '从主屏幕图标打开时，即使断网也能使用。' : '添加后可以像 App 一样全屏打开，并且离线可用。'}</p>
             <button class="btn btn-soft btn-sm" type="button" id="installBtn">${ICONS.install}${installed ? '查看说明' : '安装说明'}</button>
           </div>
-          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.2.0 · 与桌面版 v1.9 数据格式互通<br>${storageText}</div>
+          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.3.0 · 与桌面版 v2.0 数据格式互通<br>${storageText}</div>
         </section>
       </div>
     </div>`;
@@ -4414,12 +4338,6 @@ function renderSettings() {
   document.getElementById('importJsonBtn')?.addEventListener('click', () => document.getElementById('importFile').click());
   document.getElementById('exportCsvSettingsBtn')?.addEventListener('click', exportCSV);
   document.getElementById('clearHistoryBtn')?.addEventListener('click', clearHistory);
-  $$('#themeSeg button').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyTheme(btn.dataset.themeMode, true);
-      renderSettings();
-    });
-  });
   document.getElementById('wakeToggle')?.addEventListener('click', () => {
     state.ui.wake = !state.ui.wake;
     saveState();
@@ -4611,7 +4529,7 @@ async function handleImportFile(event) {
     draft = null;
     recordsFilter = '全部';
     recordsRange = '10';
-    applyTheme(state.ui.theme, false);
+    applyTheme();
     saveState();
     T = makeTimerFromState();
     renderTimer();
@@ -4656,9 +4574,6 @@ function bindChrome() {
     });
   });
   document.getElementById('liveChip')?.addEventListener('click', () => navigate('timer'));
-  document.getElementById('themeToggle')?.addEventListener('click', () => {
-    applyTheme(state.ui.theme === 'dark' ? 'light' : 'dark', true);
-  });
   document.getElementById('installBannerBtn')?.addEventListener('click', openInstallModal);
   document.getElementById('installBannerClose')?.addEventListener('click', () => {
     document.getElementById('installBanner').hidden = true;
@@ -4749,7 +4664,7 @@ function ensureWakeLock() {
 
 function boot() {
   state = loadState();
-  applyTheme(state.ui.theme, false);
+  applyTheme();
   T = makeTimerFromState();
   bindChrome();
   const initial = location.hash.replace('#', '');

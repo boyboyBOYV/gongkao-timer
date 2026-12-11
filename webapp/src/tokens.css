@@ -1,89 +1,89 @@
-/* Hallmark · tokens · theme: Liquid Glass · redesign: full · scope: app
- * Apple system palette: near-black glass at night, frosted white by day,
- * one system red for action. The desktop palette in source/theme.py mirrors
- * these values; change both together. */
+/* Hallmark · tokens · theme: Blue Glass · scope: app
+ * One blue-and-white palette: cool paper ground, white glass cards, one Apple
+ * blue for action. There is no night mode any more, so these are the only
+ * values; source/theme.py mirrors them for the desktop build. */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* ground: near-black, with three slow colour washes behind the glass */
-  --bg: #090A0F;
-  --bg-top: #05060A;
-  --bg-mid: #0B0C12;
-  --bg-bottom: #05060A;
-  --vignette: rgba(0, 0, 0, .55);
-  --bg-soft: #0A0C12;
-  --mesh-1: rgba(255, 69, 58, .09);
-  --mesh-2: rgba(92, 94, 224, .12);
-  --mesh-3: rgba(64, 200, 224, .07);
-  --header: rgba(8, 10, 16, .56);
+  /* ground: cool paper with three slow blue washes behind the glass */
+  --bg: #F4F7FC;
+  --bg-top: #FBFDFF;
+  --bg-mid: #F2F6FD;
+  --bg-bottom: #E8EFFA;
+  --vignette: rgba(24, 52, 102, .10);
+  --bg-soft: #FFFFFF;
+  --mesh-1: rgba(10, 132, 255, .16);
+  --mesh-2: rgba(90, 200, 250, .16);
+  --mesh-3: rgba(94, 92, 230, .10);
+  --header: rgba(255, 255, 255, .68);
 
   /* glass */
-  --surface: rgba(255, 255, 255, .055);
-  --surface-2: rgba(255, 255, 255, .085);
-  --surface-3: rgba(255, 255, 255, .12);
-  --surface-raise: rgba(255, 255, 255, .10);
-  --input: rgba(255, 255, 255, .06);
-  --glass-sheen: rgba(255, 255, 255, .16);
-  --glass-edge: rgba(255, 255, 255, .17);
-  --glass-edge-soft: rgba(255, 255, 255, .075);
-  --glass-fill-top: rgba(255, 255, 255, .125);
-  --glass-fill-mid: rgba(255, 255, 255, .065);
-  --glass-fill-low: rgba(255, 255, 255, .04);
+  --surface: rgba(255, 255, 255, .78);
+  --surface-2: rgba(16, 58, 116, .07);
+  --surface-3: rgba(16, 58, 116, .12);
+  --surface-raise: #FFFFFF;
+  --input: rgba(16, 58, 116, .06);
+  --glass-sheen: rgba(255, 255, 255, .96);
+  --glass-edge: rgba(255, 255, 255, .92);
+  --glass-edge-soft: rgba(16, 42, 84, .10);
+  --glass-fill-top: rgba(255, 255, 255, .94);
+  --glass-fill-mid: rgba(255, 255, 255, .80);
+  --glass-fill-low: rgba(255, 255, 255, .68);
 
   /* ink */
-  --text: #F5F5F7;
-  --dim: rgba(235, 235, 245, .74);
-  --faint: rgba(235, 235, 245, .46);
-  --border: rgba(255, 255, 255, .14);
-  --border-soft: rgba(255, 255, 255, .075);
+  --text: #0C1B33;
+  --dim: rgba(22, 41, 71, .74);
+  --faint: rgba(22, 41, 71, .48);
+  --border: rgba(16, 42, 84, .14);
+  --border-soft: rgba(16, 42, 84, .09);
 
-  /* accent: Apple system red */
-  --accent: #FF453A;
-  --accent-hover: #FF6961;
-  --accent-press: #E0352B;
-  --accent-text: #FF8177;
-  --accent-soft: rgba(255, 69, 58, .16);
+  /* accent: Apple blue */
+  --accent: #0071E3;
+  --accent-hover: #1A82F0;
+  --accent-press: #0060BF;
+  --accent-text: #0066CC;
+  --accent-soft: rgba(0, 113, 227, .10);
   --accent-ink: #FFFFFF;
-  --mint: #30D158;
-  --mint-soft: rgba(48, 209, 88, .16);
-  --amber: #FF9F0A;
-  --amber-soft: rgba(255, 159, 10, .16);
-  --danger: #FF453A;
-  --danger-soft: rgba(255, 69, 58, .16);
+  --mint: #34C759;
+  --mint-soft: rgba(52, 199, 89, .12);
+  --amber: #FF9500;
+  --amber-soft: rgba(255, 149, 0, .12);
+  --danger: #FF3B30;
+  --danger-soft: rgba(255, 59, 48, .10);
   --danger-ink: #FFFFFF;
 
   /* rows, tracks, charts */
-  --track: rgba(255, 255, 255, .12);
-  --row-active: rgba(255, 69, 58, .13);
-  --row-active-border: rgba(255, 69, 58, .32);
-  --row-hover: rgba(255, 255, 255, .06);
-  --chart-grid: rgba(255, 255, 255, .08);
-  --chart-baseline: rgba(255, 255, 255, .2);
-  --chart-total: #F5F5F7;
-  --target-line: rgba(255, 159, 10, .55);
-  --target-text: #FFB340;
-  --dot-muted: rgba(255, 255, 255, .28);
-  --rule-strong: rgba(255, 255, 255, .18);
+  --track: rgba(16, 42, 84, .12);
+  --row-active: rgba(0, 113, 227, .09);
+  --row-active-border: rgba(0, 113, 227, .30);
+  --row-hover: rgba(0, 113, 227, .06);
+  --chart-grid: rgba(16, 42, 84, .10);
+  --chart-baseline: rgba(16, 42, 84, .22);
+  --chart-total: #0C1B33;
+  --target-line: rgba(255, 149, 0, .62);
+  --target-text: #A65200;
+  --dot-muted: rgba(16, 42, 84, .26);
+  --rule-strong: rgba(16, 42, 84, .18);
 
   /* module coding: Apple system palette, not a rainbow */
-  --m0: #FF9F0A;
-  --m1: #0A84FF;
-  --m2: #BF5AF2;
-  --m3: #40C8E0;
-  --m4: #30D158;
+  --m0: #FF9500;
+  --m1: #007AFF;
+  --m2: #AF52DE;
+  --m3: #32ADE6;
+  --m4: #34C759;
   --m5: #8E8E93;
-  --m6: #FF375F;
-  --m7: #5E5CE6;
+  --m6: #FF2D55;
+  --m7: #5856D6;
 
   /* chrome */
-  --shadow: 0 44px 90px -44px rgba(0, 0, 0, .95), 0 2px 10px rgba(0, 0, 0, .45);
-  --shadow-soft: 0 28px 60px -38px rgba(0, 0, 0, .95), 0 1px 3px rgba(0, 0, 0, .3);
-  --shadow-lift: 0 36px 72px -34px rgba(0, 0, 0, .95), 0 2px 8px rgba(0, 0, 0, .32);
-  --overlay: rgba(3, 4, 8, .52);
-  --focus-ring: 0 0 0 3px rgba(255, 69, 58, .34);
-  --disabled-bg: rgba(255, 255, 255, .045);
-  --disabled-fg: rgba(235, 235, 245, .32);
+  --shadow: 0 40px 80px -40px rgba(20, 50, 100, .38), 0 1px 3px rgba(20, 50, 100, .10);
+  --shadow-soft: 0 24px 50px -34px rgba(20, 50, 100, .34), 0 1px 2px rgba(20, 50, 100, .07);
+  --shadow-lift: 0 34px 68px -34px rgba(20, 50, 100, .38), 0 2px 6px rgba(20, 50, 100, .08);
+  --overlay: rgba(12, 30, 60, .30);
+  --focus-ring: 0 0 0 3px rgba(0, 113, 227, .26);
+  --disabled-bg: rgba(16, 42, 84, .08);
+  --disabled-fg: rgba(22, 41, 71, .38);
 
   /* type: SF first, then the closest thing each OS has */
   --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont,
@@ -107,80 +107,4 @@
   /* motion */
   --ease-spring: cubic-bezier(.32, .72, 0, 1);
   --ease-out: cubic-bezier(.22, 1, .36, 1);
-}
-
-[data-theme="light"] {
-  color-scheme: light;
-
-  --bg: #F2F3F7;
-  --bg-top: #FBFCFE;
-  --bg-mid: #F4F5FA;
-  --bg-bottom: #EDEFF6;
-  --vignette: rgba(64, 64, 88, .12);
-  --bg-soft: #FFFFFF;
-  --mesh-1: rgba(255, 59, 48, .10);
-  --mesh-2: rgba(88, 86, 214, .12);
-  --mesh-3: rgba(48, 176, 199, .10);
-  --header: rgba(255, 255, 255, .62);
-
-  --surface: rgba(255, 255, 255, .72);
-  --surface-2: rgba(120, 120, 128, .10);
-  --surface-3: rgba(120, 120, 128, .16);
-  --surface-raise: rgba(255, 255, 255, .92);
-  --input: rgba(120, 120, 128, .08);
-  --glass-sheen: rgba(255, 255, 255, .95);
-  --glass-edge: rgba(255, 255, 255, .9);
-  --glass-edge-soft: rgba(60, 60, 67, .08);
-  --glass-fill-top: rgba(255, 255, 255, .92);
-  --glass-fill-mid: rgba(255, 255, 255, .78);
-  --glass-fill-low: rgba(255, 255, 255, .66);
-
-  --text: #1D1D1F;
-  --dim: rgba(60, 60, 67, .78);
-  --faint: rgba(60, 60, 67, .52);
-  --border: rgba(60, 60, 67, .14);
-  --border-soft: rgba(60, 60, 67, .09);
-
-  --accent: #FF3B30;
-  --accent-hover: #FF5A4F;
-  --accent-press: #E02D22;
-  --accent-text: #D70015;
-  --accent-soft: rgba(255, 59, 48, .10);
-  --accent-ink: #FFFFFF;
-  --mint: #34C759;
-  --mint-soft: rgba(52, 199, 89, .12);
-  --amber: #FF9500;
-  --amber-soft: rgba(255, 149, 0, .12);
-  --danger: #FF3B30;
-  --danger-soft: rgba(255, 59, 48, .10);
-  --danger-ink: #FFFFFF;
-
-  --track: rgba(60, 60, 67, .12);
-  --row-active: rgba(255, 59, 48, .08);
-  --row-active-border: rgba(255, 59, 48, .26);
-  --row-hover: rgba(120, 120, 128, .08);
-  --chart-grid: rgba(60, 60, 67, .1);
-  --chart-baseline: rgba(60, 60, 67, .22);
-  --chart-total: #1D1D1F;
-  --target-line: rgba(255, 149, 0, .6);
-  --target-text: #B25000;
-  --dot-muted: rgba(60, 60, 67, .26);
-  --rule-strong: rgba(60, 60, 67, .18);
-
-  --m0: #FF9500;
-  --m1: #007AFF;
-  --m2: #AF52DE;
-  --m3: #30B0C7;
-  --m4: #34C759;
-  --m5: #8E8E93;
-  --m6: #FF2D55;
-  --m7: #5856D6;
-
-  --shadow: 0 40px 80px -40px rgba(50, 50, 70, .42), 0 1px 3px rgba(50, 50, 70, .10);
-  --shadow-soft: 0 24px 50px -34px rgba(50, 50, 70, .38), 0 1px 2px rgba(50, 50, 70, .07);
-  --shadow-lift: 0 34px 68px -34px rgba(50, 50, 70, .40), 0 2px 6px rgba(50, 50, 70, .08);
-  --overlay: rgba(30, 30, 40, .28);
-  --focus-ring: 0 0 0 3px rgba(255, 59, 48, .26);
-  --disabled-bg: rgba(120, 120, 128, .10);
-  --disabled-fg: rgba(60, 60, 67, .38);
 }
