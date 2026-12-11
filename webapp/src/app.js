@@ -57,7 +57,6 @@ const ICONS = {
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg>',
   install: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
-  focus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3.5V5M12 19v1.5M3.5 12H5M19 12h1.5"/></svg>',
   chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h17M7.5 16V11M12 16V7.5M16.5 16v-3"/></svg>',
 };
 
@@ -450,10 +449,6 @@ function resetRuntime(keepName = true, startIndex = 0) {
   if (!keepName) T.nameTouched = false;
   T.lastTick = Date.now();
 }
-function resetRunFocus() {
-  state.focus.runLeft = 0;
-  state.focus.runLeftSeconds = 0;
-}
 function releaseWakeLock() {
   if (wakeLock) {
     try { wakeLock.release(); } catch (_) { /* ignore */ }
@@ -491,10 +486,8 @@ async function startTimer() {
   T.activeStartedAt = Date.now();
   T.startedEpoch = Date.now();
   T.saved = false;
-  resetRunFocus();
   persistTimer();
   updateTimerLive();
-  updateFocusViews();
   requestWakeLock();
   const startName = T.modules[T.active]?.name;
   toast(startName ? `从「${startName}」开始计时` : '开始计时，按顺序完成各模块', 'ok');
@@ -508,7 +501,6 @@ function pauseTimer() {
   persistTimer();
   releaseWakeLock();
   updateTimerLive();
-  updateFocusViews();
   toast('已暂停，计时不再累计', 'info');
 }
 function resumeTimer() {
@@ -518,7 +510,6 @@ function resumeTimer() {
   T.activeStartedAt = Date.now();
   persistTimer();
   updateTimerLive();
-  updateFocusViews();
   requestWakeLock();
   toast('继续计时', 'ok');
 }
@@ -598,7 +589,6 @@ async function resetTimer() {
   resetRuntime(false);
   persistTimer();
   renderTimer();
-  updateFocusViews();
   toast('已重置', 'info');
 }
 async function switchPreset(preset) {
@@ -621,7 +611,6 @@ async function switchPreset(preset) {
   draft = null;
   saveState();
   renderTimer();
-  updateFocusViews();
   toast(`已切换到「${preset}」模板`, 'info');
 }
 
@@ -792,7 +781,7 @@ function clearToasts() {
   if (stack) stack.replaceChildren();
 }
 function navigate(name, { push = true } = {}) {
-  if (!['timer', 'focus', 'records', 'settings'].includes(name)) name = 'timer';
+  if (!['timer', 'records', 'settings'].includes(name)) name = 'timer';
   const changed = currentView !== name;
   currentView = name;
   $$('.view').forEach((view) => view.classList.toggle('active', view.dataset.view === name));
@@ -803,7 +792,6 @@ function navigate(name, { push = true } = {}) {
   if (name === 'timer') renderTimer();
   else if (name === 'records') renderRecords();
   else if (name === 'settings') renderSettings();
-  else if (name === 'focus') renderFocus();
   if (push && location.hash !== `#${name}`) {
     try { history.pushState({ view: name }, '', `#${name}`); } catch (_) { /* ignore */ }
   }
@@ -831,7 +819,6 @@ function applyTheme(mode, announce = false) {
     saveState();
     if (currentView === 'records') renderRecords();
     else if (currentView === 'settings') renderSettings();
-    else if (currentView === 'focus') renderFocus();
     toast(safe === 'light' ? '已切换到日间模式' : '已切换到夜间模式', 'info');
   }
 }
@@ -966,7 +953,6 @@ function renderTimer() {
           <span class="active-name" id="activeName">未开始</span>
           <span class="active-detail" id="activeDetail"></span>
         </div>
-        <div class="chip focus-chip" id="focusChip"></div>
       </section>
 
       <section class="card suite-card area-suite" aria-label="套题名称与模板">
@@ -1112,21 +1098,6 @@ function updateTimerLive() {
       activeDetail.textContent = `${fmt(used)} / ${fmt(module.target)}${used > module.target ? '  已超' : ''}`;
     }
   }
-  const focusChip = document.getElementById('focusChip');
-  if (focusChip) {
-    if (!state.focus.enabled) {
-      focusChip.className = 'chip focus-chip';
-      focusChip.textContent = '';
-    } else {
-      const label = T.running
-        ? `专注提醒 · 本次离开 ${state.focus.runLeft} 次`
-        : T.paused ? `专注提醒 · 已暂停 · 离开 ${state.focus.runLeft} 次`
-          : '专注提醒 · 开始后统计离开';
-      focusChip.className = `chip focus-chip show ${T.running ? 'chip-mint' : ''}`;
-      focusChip.textContent = label;
-    }
-  }
-
   $$('#moduleList .module-row').forEach((row) => {
     const i = Number(row.dataset.moduleIndex);
     const m = T.modules[i];
@@ -1268,13 +1239,6 @@ function openTargetModal() {
       recalc();
     },
   });
-}
-
-/* ------------------------------------------------------------ focus chip sync */
-
-function updateFocusViews() {
-  if (currentView === 'focus') renderFocus();
-  else if (currentView === 'timer') updateTimerLive();
 }
 
 /* ------------------------------------------------------------ records */
@@ -2003,7 +1967,7 @@ function renderSettings() {
             <p>${installed ? '从主屏幕图标打开时，即使断网也能使用。' : '添加后可以像 App 一样全屏打开，并且离线可用。'}</p>
             <button class="btn btn-soft btn-sm" type="button" id="installBtn">${ICONS.install}${installed ? '查看说明' : '安装说明'}</button>
           </div>
-          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.1.2 · 与桌面版 v1.8 数据格式互通<br>${storageText}</div>
+          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.1.3 · 与桌面版 v1.8 数据格式互通<br>${storageText}</div>
         </section>
       </div>
     </div>`;
@@ -2309,116 +2273,11 @@ async function clearHistory() {
   if (!ok) return;
   state.runs = [];
   selectedRunId = null;
-  state.focus.runLeft = 0;
-  state.focus.runLeftSeconds = 0;
   saveState();
   renderRecords();
   renderSettings();
   syncIdleSuiteName();
   toast('历史记录已清空', 'info');
-}
-
-/* ------------------------------------------------------------ focus page */
-
-function renderFocus() {
-  const root = document.getElementById('view-focus');
-  if (!root) return;
-  const f = state.focus;
-  const enabled = f.enabled;
-  const runLeft = Math.max(0, Math.round(num(f.runLeft, 0)));
-  const runSeconds = Math.max(0, num(f.runLeftSeconds, 0));
-  const totalLeft = Math.max(0, Math.round(num(f.totalLeft, 0)));
-  const totalSeconds = Math.max(0, num(f.totalLeftSeconds, 0));
-  root.innerHTML = `
-    <div class="focus-grid">
-      <section class="card focus-hero" aria-label="专注模式">
-        <div class="focus-title-row">
-          <div>
-            <div class="focus-title">专注模式</div>
-            <div class="focus-state" style="color:${enabled ? 'var(--mint)' : 'var(--faint)'}">
-              ${enabled ? '已开启 · 计时中每次离开页面都会记一次，并累计离开时长' : '未开启 · 打开右侧开关后开始统计'}
-            </div>
-          </div>
-          <button class="switch" type="button" id="focusToggle" role="switch" aria-checked="${enabled}" aria-label="开启专注提醒"></button>
-        </div>
-        <div class="focus-stats">
-          <div class="focus-stat"><span>本次离开</span><strong>${runLeft}</strong></div>
-          <div class="focus-stat"><span>本次离开时长</span><strong style="font-size:17px">${fmt(runSeconds)}</strong></div>
-          <div class="focus-stat"><span>累计离开</span><strong>${totalLeft}</strong></div>
-        </div>
-        <div class="focus-big">
-          <strong>${fmt(totalSeconds)}</strong><span>累计离开时长</span>
-          <span class="focus-big-note">${totalLeft ? `平均每次 ${fmt(totalSeconds / totalLeft)}` : '还没有分心记录'}</span>
-        </div>
-        <div class="focus-foot">
-          <button class="btn btn-ghost btn-sm" type="button" id="resetFocusStatsBtn">${ICONS.reset}重置统计</button>
-          <button class="btn btn-soft btn-sm" type="button" id="goTimerBtn">${ICONS.play}去计时</button>
-        </div>
-      </section>
-
-      <div class="focus-right">
-        <section class="card focus-card" aria-label="网页版说明">
-          <div class="card-title-lg">它能做什么，不能做什么</div>
-          <div class="callout" style="margin-top:12px">
-            ${ICONS.info}
-            <div><strong>先说实话：网页版挡不住其他 App</strong>iOS 不允许第三方网页监控或强制关闭别的程序，所以这里没法复刻 Windows 的「学霸模式」。它能做的是记录你离开了几次、离开了多久，让你看见自己的分心。</div>
-          </div>
-          <div class="focus-steps">
-            <div class="focus-step"><span class="num">1</span><div><strong>开始计时前打开开关</strong><p>计时运行期间切到别的 App、锁屏或回到桌面，超过约 2 秒就记一次离开。</p></div></div>
-            <div class="focus-step"><span class="num">2</span><div><strong>回来时看一眼提示</strong><p>页面会显示这一趟离开了多久、本次累计第几次，不打断你继续做题。</p></div></div>
-            <div class="focus-step"><span class="num">3</span><div><strong>真想锁住自己，用 iOS 自带功能</strong><p>设置 → 屏幕使用时间 → App 限额，或专注模式里屏蔽娱乐 App。这是系统级限制，网页替代不了。</p></div></div>
-          </div>
-        </section>
-
-        <section class="card focus-card" aria-label="专注工具">
-          <div class="card-title-lg">计时辅助</div>
-          <div class="focus-tools">
-            <div class="focus-tool-row">
-              <div><span>计时中保持屏幕常亮</span><small>Wake Lock，支持的设备上有效</small></div>
-              <button class="switch" type="button" id="focusWakeToggle" role="switch" aria-checked="${state.ui.wake}" aria-label="计时中保持屏幕常亮"></button>
-            </div>
-            <div class="focus-tool-row">
-              <div><span>本次统计范围</span><small>每次点「开始计时」会清零本次离开</small></div>
-              <span class="chip">${T?.running ? '正在计时' : T?.paused ? '已暂停' : '未开始'}</span>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>`;
-
-  document.getElementById('focusToggle')?.addEventListener('click', () => {
-    state.focus.enabled = !state.focus.enabled;
-    saveState();
-    renderFocus();
-    updateTimerLive();
-    toast(state.focus.enabled
-      ? '专注提醒已开启：离开页面会记次数；网页无法拦截其他 App'
-      : '专注提醒已关闭', state.focus.enabled ? 'ok' : 'info');
-  });
-  document.getElementById('focusWakeToggle')?.addEventListener('click', () => {
-    state.ui.wake = !state.ui.wake;
-    saveState();
-    if (!state.ui.wake) releaseWakeLock();
-    else if (T?.running) requestWakeLock();
-    renderFocus();
-  });
-  document.getElementById('resetFocusStatsBtn')?.addEventListener('click', async () => {
-    const ok = await confirmDialog({
-      title: '重置专注统计',
-      desc: '会把本次和累计的离开次数、离开时长都清零，计时记录不受影响。',
-      okText: '清零',
-      danger: true,
-    });
-    if (!ok) return;
-    state.focus.runLeft = 0;
-    state.focus.runLeftSeconds = 0;
-    state.focus.totalLeft = 0;
-    state.focus.totalLeftSeconds = 0;
-    saveState();
-    renderFocus();
-    toast('专注统计已清零', 'info');
-  });
-  document.getElementById('goTimerBtn')?.addEventListener('click', () => navigate('timer'));
 }
 
 /* ------------------------------------------------------------ lifecycle / boot */
@@ -2488,33 +2347,16 @@ function bindChrome() {
     hiddenAt = null;
     if (T.running && away > 1800) {
       // 离开超过 30 分钟：不把整段离开时间算进套题，自动转暂停。
-      if (state.focus.enabled) {
-        state.focus.runLeft += 1;
-        state.focus.totalLeft += 1;
-        state.focus.runLeftSeconds += away;
-        state.focus.totalLeftSeconds += away;
-      }
       T.running = false;
       T.paused = true;
       T.activeStartedAt = null;
       T.autoPaused = true;
       releaseWakeLock();
       persistTimer();
-      if (currentView === 'focus') renderFocus();
-      else if (currentView === 'timer') updateTimerLive();
+      if (currentView === 'timer') updateTimerLive();
       updateHeader();
       toast('离开超过 30 分钟，已自动暂停；这段离开时间没有算进套题', 'warn', 4200);
       return;
-    }
-    if (T.running && state.focus.enabled && away >= 1.5) {
-      state.focus.runLeft += 1;
-      state.focus.totalLeft += 1;
-      state.focus.runLeftSeconds += away;
-      state.focus.totalLeftSeconds += away;
-      saveState();
-      if (currentView === 'focus') renderFocus();
-      else if (currentView === 'timer') updateTimerLive();
-      toast(`离开 ${fmt(away)}，已记录第 ${state.focus.runLeft} 次`, 'warn', 3000);
     }
     if (T.running) {
       ensureWakeLock();
@@ -2544,7 +2386,7 @@ function boot() {
   T = makeTimerFromState();
   bindChrome();
   const initial = location.hash.replace('#', '');
-  navigate(['timer', 'focus', 'records', 'settings'].includes(initial) ? initial : 'timer', { push: false });
+  navigate(['timer', 'records', 'settings'].includes(initial) ? initial : 'timer', { push: false });
   updateDateLabel();
 
   window.setInterval(() => {
