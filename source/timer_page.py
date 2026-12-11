@@ -46,10 +46,10 @@ class BigTimer(tk.Canvas):
             return
         self.delete("all")
         size = 68
-        f = get_font(size, "bold", FONT_DISPLAY)
+        f = get_font(size, "normal", FONT_DISPLAY)
         while size > 30 and f.measure(self.text) > w - S(8):
             size -= 2
-            f = get_font(size, "bold", FONT_DISPLAY)
+            f = get_font(size, "normal", FONT_DISPLAY)
         self.create_text(S(2), h / 2 - S(2), text=self.text, fill=self.color, font=f, anchor="w")
 
 
@@ -306,7 +306,7 @@ class TimerPage(tk.Frame):
         self.btn_targets.pack(side="right")
 
         # ---------------- action bar
-        self.action_card = Card(left, pad=12, top_rule=True)
+        self.action_card = Card(left, pad=12)
         self.action_card.configure(height=S(76))
         self.action_card.grid(row=4, column=0, sticky="ew", pady=(S(12), 0))
         self.action_bar = bar = self.action_card.body
@@ -331,7 +331,7 @@ class TimerPage(tk.Frame):
         right.grid_columnconfigure(0, weight=1)
         right.grid_rowconfigure(1, weight=1)
 
-        self.total_card = total_card = Card(right, pad=18, top_rule=True)
+        self.total_card = total_card = Card(right, pad=18)
         total_card.configure(height=S(262))
         total_card.grid(row=0, column=0, sticky="ew")
         tbody = total_card.body

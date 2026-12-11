@@ -1,143 +1,186 @@
-/* Hallmark · tokens · theme: Manifesto (deal 2/3) · redesign: full · scope: app
- * The single source of truth for both colourways. The desktop palette in
- * source/theme.py mirrors these values; change both together. */
+/* Hallmark · tokens · theme: Liquid Glass · redesign: full · scope: app
+ * Apple system palette: near-black glass at night, frosted white by day,
+ * one system red for action. The desktop palette in source/theme.py mirrors
+ * these values; change both together. */
 
 :root {
   color-scheme: dark;
 
-  /* ground and ink */
-  --bg: #141210;
-  --bg-soft: #191512;
-  --header: #191512;
-  --surface: #1B1714;
-  --surface-2: #221D18;
-  --surface-3: #2D271F;
-  --surface-raise: #1E1A16;
-  --input: #201B16;
-  --border: #4A4036;
-  --border-soft: #2E2821;
-  --text: #F2ECE3;
-  --dim: #C9C0B4;
-  --faint: #948A7D;
+  /* ground: near-black, with three slow colour washes behind the glass */
+  --bg: #090A0F;
+  --bg-top: #05060A;
+  --bg-mid: #0B0C12;
+  --bg-bottom: #05060A;
+  --vignette: rgba(0, 0, 0, .55);
+  --bg-soft: #0A0C12;
+  --mesh-1: rgba(255, 69, 58, .09);
+  --mesh-2: rgba(92, 94, 224, .12);
+  --mesh-3: rgba(64, 200, 224, .07);
+  --header: rgba(8, 10, 16, .56);
 
-  /* one fighting red, plus its ink */
-  --accent: #C03222;
-  --accent-hover: #C93A2A;
-  --accent-press: #A42617;
-  --accent-text: #F05B45;
-  --accent-soft: #381D16;
-  --accent-ink: #FBF3E8;
-  --mint: #E8DFD1;
-  --mint-soft: #2A251F;
-  --amber: #F05B45;
-  --amber-soft: #381D16;
-  --danger: #F05B45;
-  --danger-soft: #381D16;
-  --danger-ink: #FBF3E8;
+  /* glass */
+  --surface: rgba(255, 255, 255, .055);
+  --surface-2: rgba(255, 255, 255, .085);
+  --surface-3: rgba(255, 255, 255, .12);
+  --surface-raise: rgba(255, 255, 255, .10);
+  --input: rgba(255, 255, 255, .06);
+  --glass-sheen: rgba(255, 255, 255, .16);
+  --glass-edge: rgba(255, 255, 255, .17);
+  --glass-edge-soft: rgba(255, 255, 255, .075);
+  --glass-fill-top: rgba(255, 255, 255, .125);
+  --glass-fill-mid: rgba(255, 255, 255, .065);
+  --glass-fill-low: rgba(255, 255, 255, .04);
 
-  /* rules, rows, charts */
-  --track: #302921;
-  --row-active: #2E1D16;
-  --row-active-border: #5B3527;
-  --row-hover: #221E1A;
-  --chart-grid: #2B251F;
-  --chart-baseline: #4A4036;
-  --chart-total: #F2ECE3;
-  --target-line: #8C4A37;
-  --target-text: #E59A85;
-  --dot-muted: #4A4036;
-  --rule-strong: #F2ECE3;
+  /* ink */
+  --text: #F5F5F7;
+  --dim: rgba(235, 235, 245, .74);
+  --faint: rgba(235, 235, 245, .46);
+  --border: rgba(255, 255, 255, .14);
+  --border-soft: rgba(255, 255, 255, .075);
 
-  /* module coding: warm neutrals, never a rainbow */
-  --m0: #DF422D;
-  --m1: #D0B78E;
-  --m2: #A7B29A;
-  --m3: #8FA3AD;
-  --m4: #C08A63;
-  --m5: #B4A08C;
-  --m6: #9C8E7E;
-  --m7: #E8DFD2;
+  /* accent: Apple system red */
+  --accent: #FF453A;
+  --accent-hover: #FF6961;
+  --accent-press: #E0352B;
+  --accent-text: #FF8177;
+  --accent-soft: rgba(255, 69, 58, .16);
+  --accent-ink: #FFFFFF;
+  --mint: #30D158;
+  --mint-soft: rgba(48, 209, 88, .16);
+  --amber: #FF9F0A;
+  --amber-soft: rgba(255, 159, 10, .16);
+  --danger: #FF453A;
+  --danger-soft: rgba(255, 69, 58, .16);
+  --danger-ink: #FFFFFF;
+
+  /* rows, tracks, charts */
+  --track: rgba(255, 255, 255, .12);
+  --row-active: rgba(255, 69, 58, .13);
+  --row-active-border: rgba(255, 69, 58, .32);
+  --row-hover: rgba(255, 255, 255, .06);
+  --chart-grid: rgba(255, 255, 255, .08);
+  --chart-baseline: rgba(255, 255, 255, .2);
+  --chart-total: #F5F5F7;
+  --target-line: rgba(255, 159, 10, .55);
+  --target-text: #FFB340;
+  --dot-muted: rgba(255, 255, 255, .28);
+  --rule-strong: rgba(255, 255, 255, .18);
+
+  /* module coding: Apple system palette, not a rainbow */
+  --m0: #FF9F0A;
+  --m1: #0A84FF;
+  --m2: #BF5AF2;
+  --m3: #40C8E0;
+  --m4: #30D158;
+  --m5: #8E8E93;
+  --m6: #FF375F;
+  --m7: #5E5CE6;
 
   /* chrome */
-  --shadow: 0 32px 80px -40px rgba(5, 4, 3, .92);
-  --shadow-soft: 0 2px 3px rgba(5, 4, 3, .16), 0 18px 40px -30px rgba(5, 4, 3, .72);
-  --overlay: rgba(10, 8, 6, .74);
-  --focus-ring: 0 0 0 2px #C03222;
-  --disabled-bg: #201B16;
-  --disabled-fg: #968C7F;
+  --shadow: 0 44px 90px -44px rgba(0, 0, 0, .95), 0 2px 10px rgba(0, 0, 0, .45);
+  --shadow-soft: 0 28px 60px -38px rgba(0, 0, 0, .95), 0 1px 3px rgba(0, 0, 0, .3);
+  --shadow-lift: 0 36px 72px -34px rgba(0, 0, 0, .95), 0 2px 8px rgba(0, 0, 0, .32);
+  --overlay: rgba(3, 4, 8, .52);
+  --focus-ring: 0 0 0 3px rgba(255, 69, 58, .34);
+  --disabled-bg: rgba(255, 255, 255, .045);
+  --disabled-fg: rgba(235, 235, 245, .32);
 
-  /* type */
-  --font-display: "Bahnschrift Condensed", "Arial Narrow", "Impact",
-                  "Microsoft YaHei UI", "PingFang SC", sans-serif;
-  --font-body: "Microsoft YaHei UI", "PingFang SC", "Hiragino Sans GB",
-               "Noto Sans SC", system-ui, sans-serif;
-  --font-mono: "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+  /* type: SF first, then the closest thing each OS has */
+  --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont,
+                  "Segoe UI Variable Display", "Segoe UI", "PingFang SC",
+                  "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+               "Segoe UI Variable Text", "Segoe UI", "PingFang SC",
+               "HarmonyOS Sans SC", "Microsoft YaHei UI", sans-serif;
+  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, "Cascadia Mono",
+               Consolas, monospace;
 
   /* shape */
-  --radius: 16px;
-  --radius-sm: 10px;
+  --radius: 26px;
+  --radius-md: 18px;
+  --radius-sm: 13px;
   --radius-pill: 999px;
-  --card-pad: 20px;
+  --card-pad: 22px;
   --rule-hair: 1px;
-  --rule-bar: 2px;
+  --rule-bar: 1px;
+
+  /* motion */
+  --ease-spring: cubic-bezier(.32, .72, 0, 1);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
 }
 
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg: #F2EDE4;
-  --bg-soft: #F7F2E9;
-  --header: #F7F2E9;
-  --surface: #FAF6EE;
-  --surface-2: #F1EADF;
-  --surface-3: #E7DDCF;
-  --surface-raise: #FFFDF8;
-  --input: #FBF7F0;
-  --border: #D2C6B5;
-  --border-soft: #E3D9CA;
-  --text: #1C1813;
-  --dim: #4A4238;
-  --faint: #6E6457;
+  --bg: #F2F3F7;
+  --bg-top: #FBFCFE;
+  --bg-mid: #F4F5FA;
+  --bg-bottom: #EDEFF6;
+  --vignette: rgba(64, 64, 88, .12);
+  --bg-soft: #FFFFFF;
+  --mesh-1: rgba(255, 59, 48, .10);
+  --mesh-2: rgba(88, 86, 214, .12);
+  --mesh-3: rgba(48, 176, 199, .10);
+  --header: rgba(255, 255, 255, .62);
 
-  --accent: #B02418;
-  --accent-hover: #C03222;
-  --accent-press: #931D12;
-  --accent-text: #A42617;
-  --accent-soft: #F7DED7;
-  --accent-ink: #FFF8EF;
-  --mint: #1C1813;
-  --mint-soft: #E7DDCF;
-  --amber: #A42617;
-  --amber-soft: #F7DED7;
-  --danger: #A42617;
-  --danger-soft: #F7DED7;
-  --danger-ink: #FFF8EF;
+  --surface: rgba(255, 255, 255, .72);
+  --surface-2: rgba(120, 120, 128, .10);
+  --surface-3: rgba(120, 120, 128, .16);
+  --surface-raise: rgba(255, 255, 255, .92);
+  --input: rgba(120, 120, 128, .08);
+  --glass-sheen: rgba(255, 255, 255, .95);
+  --glass-edge: rgba(255, 255, 255, .9);
+  --glass-edge-soft: rgba(60, 60, 67, .08);
+  --glass-fill-top: rgba(255, 255, 255, .92);
+  --glass-fill-mid: rgba(255, 255, 255, .78);
+  --glass-fill-low: rgba(255, 255, 255, .66);
 
-  --track: #E7DDCF;
-  --row-active: #F7DED7;
-  --row-active-border: #D9A292;
-  --row-hover: #F5EFE5;
-  --chart-grid: #E7DDCF;
-  --chart-baseline: #D2C6B5;
-  --chart-total: #1C1813;
-  --target-line: #C08E78;
-  --target-text: #8A3A28;
-  --dot-muted: #D2C6B5;
-  --rule-strong: #1C1813;
+  --text: #1D1D1F;
+  --dim: rgba(60, 60, 67, .78);
+  --faint: rgba(60, 60, 67, .52);
+  --border: rgba(60, 60, 67, .14);
+  --border-soft: rgba(60, 60, 67, .09);
 
-  --m0: #B53222;
-  --m1: #8A6A2F;
-  --m2: #5E7054;
-  --m3: #486774;
-  --m4: #8A5638;
-  --m5: #6E5B4A;
-  --m6: #7C6F60;
-  --m7: #2B2620;
+  --accent: #FF3B30;
+  --accent-hover: #FF5A4F;
+  --accent-press: #E02D22;
+  --accent-text: #D70015;
+  --accent-soft: rgba(255, 59, 48, .10);
+  --accent-ink: #FFFFFF;
+  --mint: #34C759;
+  --mint-soft: rgba(52, 199, 89, .12);
+  --amber: #FF9500;
+  --amber-soft: rgba(255, 149, 0, .12);
+  --danger: #FF3B30;
+  --danger-soft: rgba(255, 59, 48, .10);
+  --danger-ink: #FFFFFF;
 
-  --shadow: 0 32px 80px -44px rgba(28, 24, 19, .55);
-  --shadow-soft: 0 1px 2px rgba(28, 24, 19, .05), 0 18px 44px -32px rgba(28, 24, 19, .30);
-  --overlay: rgba(28, 24, 19, .42);
-  --focus-ring: 0 0 0 2px #B02418;
-  --disabled-bg: #F1EADF;
-  --disabled-fg: #6E6457;
+  --track: rgba(60, 60, 67, .12);
+  --row-active: rgba(255, 59, 48, .08);
+  --row-active-border: rgba(255, 59, 48, .26);
+  --row-hover: rgba(120, 120, 128, .08);
+  --chart-grid: rgba(60, 60, 67, .1);
+  --chart-baseline: rgba(60, 60, 67, .22);
+  --chart-total: #1D1D1F;
+  --target-line: rgba(255, 149, 0, .6);
+  --target-text: #B25000;
+  --dot-muted: rgba(60, 60, 67, .26);
+  --rule-strong: rgba(60, 60, 67, .18);
+
+  --m0: #FF9500;
+  --m1: #007AFF;
+  --m2: #AF52DE;
+  --m3: #30B0C7;
+  --m4: #34C759;
+  --m5: #8E8E93;
+  --m6: #FF2D55;
+  --m7: #5856D6;
+
+  --shadow: 0 40px 80px -40px rgba(50, 50, 70, .42), 0 1px 3px rgba(50, 50, 70, .10);
+  --shadow-soft: 0 24px 50px -34px rgba(50, 50, 70, .38), 0 1px 2px rgba(50, 50, 70, .07);
+  --shadow-lift: 0 34px 68px -34px rgba(50, 50, 70, .40), 0 2px 6px rgba(50, 50, 70, .08);
+  --overlay: rgba(30, 30, 40, .28);
+  --focus-ring: 0 0 0 3px rgba(255, 59, 48, .26);
+  --disabled-bg: rgba(120, 120, 128, .10);
+  --disabled-fg: rgba(60, 60, 67, .38);
 }

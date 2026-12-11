@@ -776,6 +776,22 @@ function updateHeader() {
   updateLiveChip();
   updateDocumentTitle();
 }
+function moveNavThumb(instant = false) {
+  const nav = document.querySelector('.nav');
+  const thumb = document.getElementById('navThumb');
+  const active = document.querySelector('.nav-link[aria-current="page"]');
+  if (!nav || !thumb || !active) return;
+  const navRect = nav.getBoundingClientRect();
+  const activeRect = active.getBoundingClientRect();
+  if (!activeRect.width) return;
+  if (instant) thumb.style.transition = 'none';
+  thumb.style.width = `${activeRect.width}px`;
+  thumb.style.transform = `translateX(${activeRect.left - navRect.left - 4}px)`;
+  if (instant) {
+    void thumb.offsetWidth;
+    thumb.style.transition = '';
+  }
+}
 function clearToasts() {
   const stack = document.getElementById('toastStack');
   if (stack) stack.replaceChildren();
@@ -789,6 +805,7 @@ function navigate(name, { push = true } = {}) {
     if (link.dataset.viewLink === name) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
+  window.requestAnimationFrame(() => moveNavThumb());
   if (name === 'timer') renderTimer();
   else if (name === 'records') renderRecords();
   else if (name === 'settings') renderSettings();
@@ -807,7 +824,7 @@ function applyTheme(mode, announce = false) {
   state.ui.theme = safe;
   document.documentElement.dataset.theme = safe;
   const meta = document.getElementById('themeColorMeta');
-  if (meta) meta.setAttribute('content', safe === 'dark' ? '#141210' : '#F2EDE4');
+  if (meta) meta.setAttribute('content', safe === 'dark' ? '#05060A' : '#F2F3F7');
   document.getElementById('iconMoon').toggleAttribute('hidden', safe === 'light');
   document.getElementById('iconSun').toggleAttribute('hidden', safe === 'dark');
   const btn = document.getElementById('themeToggle');
@@ -1967,7 +1984,7 @@ function renderSettings() {
             <p>${installed ? '从主屏幕图标打开时，即使断网也能使用。' : '添加后可以像 App 一样全屏打开，并且离线可用。'}</p>
             <button class="btn btn-soft btn-sm" type="button" id="installBtn">${ICONS.install}${installed ? '查看说明' : '安装说明'}</button>
           </div>
-          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.1.3 · 与桌面版 v1.8 数据格式互通<br>${storageText}</div>
+          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.2.0 · 与桌面版 v1.9 数据格式互通<br>${storageText}</div>
         </section>
       </div>
     </div>`;
@@ -2369,6 +2386,7 @@ function bindChrome() {
     if (T && (T.total > 0 || T.running) && !T.saved) persistTimer();
   });
   window.addEventListener('resize', () => {
+    moveNavThumb(true);
     if (currentView === 'records') {
       if (window.__chartResize) window.clearTimeout(window.__chartResize);
       window.__chartResize = window.setTimeout(drawChart, 140);
@@ -2388,6 +2406,9 @@ function boot() {
   const initial = location.hash.replace('#', '');
   navigate(['timer', 'records', 'settings'].includes(initial) ? initial : 'timer', { push: false });
   updateDateLabel();
+  window.requestAnimationFrame(() => moveNavThumb(true));
+  document.fonts?.ready.then(() => moveNavThumb(true)).catch(() => {});
+  window.addEventListener('load', () => moveNavThumb(true));
 
   window.setInterval(() => {
     if (T) {

@@ -414,7 +414,7 @@ class RecordsPage(tk.Frame):
                                  10, TEXT_FAINT, bg=SURFACE, justify="center")
 
         # ---------------- full-width trend sheet
-        chart_card = Card(content, pad=16, top_rule=True)
+        chart_card = Card(content, pad=16)
         chart_card.configure(height=S(300))
         chart_card.grid(row=0, column=0, columnspan=2, sticky="ew")
         cbody = chart_card.body

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#141210" id="themeColorMeta">
+  <meta name="theme-color" content="#05060A" id="themeColorMeta">
   <meta name="color-scheme" content="dark light">
   <meta name="description" content="5ive的考公计时器离线网页版：行测、申论、公安分模块计时，套题记录与得分趋势，数据只存在本机，可添加到主屏幕离线使用。">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,10 +24,20 @@
     <div class="header-inner">
       <a class="brand" href="#timer" data-view-link="timer" aria-label="5ive的考公计时器首页">
         <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true">
-          <rect x=".5" y=".5" width="39" height="39" rx="6" fill="var(--accent)"/>
-          <text x="20" y="27" text-anchor="middle" fill="var(--accent-ink)"
-                font-size="25" font-weight="700">5</text>
-          <rect x="7" y="33" width="26" height="1" fill="var(--accent-ink)" opacity=".65"/>
+          <defs>
+            <linearGradient id="logoFace" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FF7167"/>
+              <stop offset=".55" stop-color="#FF453A"/>
+              <stop offset="1" stop-color="#E8382D"/>
+            </linearGradient>
+          </defs>
+          <rect x=".5" y=".5" width="39" height="39" rx="12" fill="url(#logoFace)"/>
+          <rect x=".5" y=".5" width="39" height="39" rx="12" fill="none"
+                stroke="rgba(255,255,255,.34)" stroke-width="1"/>
+          <path d="M8 1.6h24a6.4 6.4 0 0 1 6.4 6.4v2.4A28 28 0 0 0 8 4.2Z"
+                fill="rgba(255,255,255,.22)"/>
+          <text x="20" y="27.2" text-anchor="middle" fill="#fff"
+                font-size="24" font-weight="600" letter-spacing="-1">5</text>
         </svg>
         <span class="brand-copy">
           <span class="brand-title">5ive的考公计时器</span>
@@ -36,6 +46,7 @@
       </a>
 
       <nav class="nav" aria-label="主导航">
+        <span class="nav-thumb" id="navThumb" aria-hidden="true"></span>
         <button class="nav-link" data-view-link="timer" aria-current="page">
           <span class="nav-dot" aria-hidden="true"></span><span>计时</span>
         </button>

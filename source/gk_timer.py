@@ -61,7 +61,7 @@ from focus_page import FocusPage
 from store import Store, data_dir
 from tray import TrayIcon, TRAY_RESTORE, WINDOW_CLASS
 from theme import (
-    ACCENT, BG, BORDER, HEADER, S, SURFACE, SURFACE_2, TEXT, TEXT_DIM, TEXT_FAINT,
+    ACCENT, BG, BORDER, FONT_UI, HEADER, S, SURFACE, SURFACE_2, TEXT, TEXT_DIM, TEXT_FAINT,
     fmt, font, round_rect,
 )
 from timer_page import TimerPage
@@ -132,7 +132,7 @@ class Header(tk.Frame):
         self.nav.pack(expand=True)
         self._tick_clock()
 
-        line = tk.Frame(self, bg=BORDER, height=1)
+        line = tk.Frame(self, bg=theme.C("BORDER_SOFT"), height=1)
         line.place(relx=0, rely=1.0, anchor="sw", relwidth=1.0)
 
     def set_theme(self, mode):
@@ -147,9 +147,10 @@ class Header(tk.Frame):
         self.after(20000, self._tick_clock)
 
     def _draw_logo(self, c):
-        round_rect(c, 0, 0, S(34), S(34), S(6), ACCENT, outline="")
+        round_rect(c, 0, 0, S(34), S(34), S(11), ACCENT, outline="")
+        c.create_line(S(13), S(2), S(23), S(2), fill="#FF9A93", width=1)
         c.create_text(S(17), S(17), text="5", fill=theme.C("ACCENT_INK"),
-                      font=get_font(20, "bold", "Bahnschrift Condensed"), anchor="center")
+                      font=get_font(19, "bold", FONT_UI), anchor="center")
 
 
 class App(tk.Tk):
