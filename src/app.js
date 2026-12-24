@@ -37,6 +37,11 @@ const PRESETS = {
 
 const STORAGE_KEY = 'gkt.web.state.v1';
 const INSTALL_KEY = 'gkt.web.install-dismissed';
+const CLOUD_SPACE_KEY = 'gkt.cloud.space.v1';
+const CLOUD_URL = 'https://aqvcjdhyowpycmmlxfqd.supabase.co';
+const CLOUD_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxdmNqZGh5b3dweWNtbWx4ZnFkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjY3ODQsImV4cCI6MjExMjY0Mjc4NH0.9zUWEMPOw9S9vgIJQ8EA6duXrYGvAsWXfPUiOU6Cxzk';
+const CLOUD_TABLE = 'timer_docs';
+const CLOUD_SPACE_RE = /^[A-Za-z0-9_-]{6,64}$/;
 const MODULE_LIMIT = 16;
 const MAX_TOTAL_MIN = 600;
 
@@ -174,9 +179,11 @@ function defaultState() {
     totalTargetMin: 120,
     modules: presetModules('行测'),
     runs: [],
-    ui: { theme: 'dark', wake: true, lastSaved: 0 },
+    ui: { theme: 'light', wake: true, lastSaved: 0 },
     focus: { enabled: false, totalLeft: 0, totalLeftSeconds: 0, runLeft: 0, runLeftSeconds: 0, desktop: defaultDesktopFocus() },
     timer: null,
+    prefsU: 0,
+    deleted: {},
   };
 }
 function cleanModules(raw, fallbackPreset = '行测') {
@@ -230,6 +237,7 @@ function cleanRun(raw) {
     created,
     total,
     modules: mods,
+    u: Math.max(0, num(raw.u, 0)),
   };
 }
 function cleanTimer(raw) {
@@ -289,7 +297,7 @@ function normalizeState(raw, includeTimer = false) {
     modules,
     runs,
     ui: {
-      theme: ui.theme === 'light' ? 'light' : 'dark',
+      theme: 'light',
       wake: ui.wake !== false,
       lastSaved: num(ui.lastSaved, 0),
     },
@@ -302,6 +310,8 @@ function normalizeState(raw, includeTimer = false) {
       desktop: cleanDesktopFocus(focus.desktop),
     },
     timer: includeTimer ? cleanTimer(raw.timer) : null,
+    prefsU: Math.max(0, num(raw.prefsU, 0)),
+    deleted: raw.deleted && typeof raw.deleted === 'object' ? raw.deleted : {},
   };
 }
 function loadState() {
@@ -344,6 +354,267 @@ function saveState() {
     return false;
   }
 }
+
+/* ------------------------------------------------------------ cloud sync */
+const cloud = {
+  space: '', state: 'off', msg: '', last: 0, pushed: 0, pulled: 0, busy: false, timer: null,
+};
+
+function cloudGenSpace() {
+  const chars = 'abcdefghijkmnpqrstuvwxyz23456789';
+  let out = '';
+  try {
+    const buf = new Uint8Array(16);
+    crypto.getRandomValues(buf);
+    for (let i = 0; i < buf.length; i++) out += chars[buf[i] % chars.length];
+  } catch (_) {
+    for (let j = 0; j < 16; j++) out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
+function cloudLoadSpace() {
+  try { cloud.space = localStorage.getItem(CLOUD_SPACE_KEY) || ''; } catch (_) { cloud.space = ''; }
+  if (!CLOUD_SPACE_RE.test(cloud.space)) cloud.space = '';
+}
+function cloudStoreSpace(space) {
+  cloud.space = space;
+  try {
+    if (space) localStorage.setItem(CLOUD_SPACE_KEY, space);
+    else localStorage.removeItem(CLOUD_SPACE_KEY);
+  } catch (_) { /* ignore */ }
+}
+function cloudHeaders(extra) {
+  return Object.assign({
+    apikey: CLOUD_KEY,
+    Authorization: `Bearer ${CLOUD_KEY}`,
+    'Content-Type': 'application/json',
+  }, extra || {});
+}
+async function cloudFetchRows() {
+  const url = `${CLOUD_URL}/rest/v1/${CLOUD_TABLE}?space=eq.${encodeURIComponent(cloud.space)}&select=key,payload,updated_at`;
+  const res = await fetch(url, { headers: cloudHeaders(), cache: 'no-store' });
+  if (!res.ok) throw new Error(`读取失败 HTTP ${res.status}`);
+  return res.json();
+}
+async function cloudPushRows(rows) {
+  if (!rows.length) return;
+  const body = rows.map((r) => ({ space: cloud.space, key: r.key, payload: r.payload, updated_at: r.ts }));
+  const res = await fetch(`${CLOUD_URL}/rest/v1/${CLOUD_TABLE}?on_conflict=space,key`, {
+    method: 'POST',
+    headers: cloudHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`上传失败 HTTP ${res.status}`);
+}
+function cloudRunPayload(run) {
+  return {
+    id: run.id,
+    name: run.name,
+    preset: run.preset,
+    date: run.date,
+    created: run.created,
+    total: run.total,
+    modules: (run.modules || []).map((m) => ({ name: m.name, seconds: m.seconds, target: m.target, score: m.score })),
+    u: Number(run.u || 0),
+  };
+}
+function cloudPrefsPayload(stamp) {
+  return {
+    preset: state.preset,
+    total_min: state.totalTargetMin,
+    modules: state.modules.map((m) => ({ name: m.name, target_min: m.targetMin })),
+    u: stamp,
+  };
+}
+function cloudApplyPrefs(payload) {
+  if (!payload || typeof payload !== 'object') return;
+  if (PRESET_ORDER.includes(payload.preset)) state.preset = payload.preset;
+  const total = Number(payload.total_min);
+  if (Number.isFinite(total)) state.totalTargetMin = clamp(total, 1, MAX_TOTAL_MIN);
+  if (Array.isArray(payload.modules) && payload.modules.length) {
+    state.modules = cleanModules(payload.modules.map((m) => ({
+      name: m.name,
+      targetMin: m.target_min ?? m.targetMin,
+    })), state.preset);
+  }
+}
+function cloudStatusLabel() {
+  if (!cloud.space) return '未连接';
+  if (cloud.state === 'syncing') return '同步中…';
+  if (cloud.state === 'error') return '同步失败';
+  return '已连接';
+}
+function cloudRenderStatus() {
+  const label = document.getElementById('cloudStateText');
+  const detail = document.getElementById('cloudDetail');
+  const dot = document.getElementById('cloudDot');
+  if (label) label.textContent = cloudStatusLabel();
+  if (dot) {
+    dot.className = 'dot ' + (!cloud.space ? '' : cloud.state === 'error' ? 'dot-error'
+      : cloud.state === 'syncing' ? 'dot-busy' : 'dot-ok');
+  }
+  if (detail) {
+    if (!cloud.space) {
+      detail.textContent = '数据只在本机；填好空间码后两台设备自动互通。';
+    } else {
+      const bits = [`空间码 ${cloud.space}`];
+      if (cloud.last) {
+        const d = new Date(cloud.last);
+        bits.push(`上次同步 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+      }
+      if (cloud.msg) bits.push(cloud.msg);
+      if (cloud.pushed || cloud.pulled) bits.push(`上传 ${cloud.pushed} · 接收 ${cloud.pulled}`);
+      detail.textContent = bits.join(' · ');
+    }
+  }
+  const input = document.getElementById('cloudSpaceInput');
+  if (input && document.activeElement !== input && cloud.space && input.value !== cloud.space) {
+    input.value = cloud.space;
+  }
+}
+async function cloudSync() {
+  if (!cloud.space || cloud.busy) return;
+  cloud.busy = true;
+  cloud.state = 'syncing';
+  cloudRenderStatus();
+  let changed = false;
+  let pulled = 0;
+  let pushed = 0;
+  try {
+    const rows = await cloudFetchRows();
+    const map = new Map();
+    rows.forEach((r) => map.set(String(r.key), { payload: r.payload || {}, ts: Number(r.updated_at) || 0 }));
+    const toPush = [];
+
+    const remotePrefs = map.get('prefs');
+    const localPrefsU = Number(state.prefsU || 0);
+    if (remotePrefs && remotePrefs.ts > localPrefsU) {
+      cloudApplyPrefs(remotePrefs.payload);
+      state.prefsU = remotePrefs.ts;
+      changed = true;
+      pulled += 1;
+    } else if (!remotePrefs || localPrefsU > remotePrefs.ts) {
+      const stamp = Math.max(localPrefsU, Date.now());
+      state.prefsU = stamp;
+      toPush.push({ key: 'prefs', payload: cloudPrefsPayload(stamp), ts: stamp });
+    }
+
+    const local = new Map(state.runs.map((r) => [r.id, r]));
+    local.forEach((run, id) => {
+      const localU = Number(run.u || 0);
+      const item = map.get('run:' + id);
+      if (!item) {
+        toPush.push({ key: 'run:' + id, payload: cloudRunPayload(run), ts: localU || Date.now() });
+        return;
+      }
+      if (item.payload && item.payload.deleted) {
+        if (item.ts >= localU) { local.delete(id); changed = true; pulled += 1; }
+        else toPush.push({ key: 'run:' + id, payload: cloudRunPayload(run), ts: localU });
+        return;
+      }
+      if (item.ts > localU) {
+        const cleaned = cleanRun(Object.assign({}, run, item.payload, { id: run.id, u: item.ts }));
+        if (cleaned) {
+          Object.assign(run, cleaned, { u: item.ts });
+          changed = true;
+          pulled += 1;
+        }
+      } else if (localU > item.ts) {
+        toPush.push({ key: 'run:' + id, payload: cloudRunPayload(run), ts: localU });
+      }
+    });
+    map.forEach((item, key) => {
+      if (!key.startsWith('run:')) return;
+      const id = key.slice(4);
+      if (item.payload && item.payload.deleted) {
+        if (local.has(id) && item.ts >= Number(local.get(id).u || 0)) {
+          local.delete(id);
+          changed = true;
+          pulled += 1;
+        }
+        return;
+      }
+      if (!local.has(id)) {
+        const run = cleanRun(Object.assign({}, item.payload, { u: item.ts }));
+        if (run) {
+          run.u = item.ts;
+          local.set(id, run);
+          changed = true;
+          pulled += 1;
+        }
+      }
+    });
+    if (!state.deleted || typeof state.deleted !== 'object') state.deleted = {};
+    Object.keys(state.deleted).forEach((id) => {
+      const ts = Number(state.deleted[id]) || 0;
+      const item = map.get('run:' + id);
+      if (item && item.ts >= ts) { delete state.deleted[id]; return; }
+      toPush.push({ key: 'run:' + id, payload: { id, deleted: true }, ts });
+      if (local.has(id) && Number(local.get(id).u || 0) <= ts) local.delete(id);
+    });
+
+    if (toPush.length) {
+      await cloudPushRows(toPush);
+      pushed = toPush.length;
+    }
+    if (changed || pushed) {
+      state.runs = [...local.values()].sort((a, b) => a.created - b.created);
+      saveState();
+      if (currentView === 'records') renderRecords();
+      if (currentView === 'settings' && !document.getElementById('cloudSpaceInput')) renderSettings();
+    }
+    cloud.state = 'idle';
+    cloud.msg = '已同步';
+    cloud.last = Date.now();
+    cloud.pushed = pushed;
+    cloud.pulled = pulled;
+  } catch (err) {
+    cloud.state = 'error';
+    cloud.msg = String(err && err.message ? err.message : err).slice(0, 80);
+  } finally {
+    cloud.busy = false;
+    cloudRenderStatus();
+    if (currentView === 'settings') cloudRenderStatus();
+  }
+}
+function cloudStart() {
+  cloudLoadSpace();
+  if (!cloud.space) return;
+  cloudSync();
+  if (!cloud.timer) {
+    cloud.timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible' && cloud.space && !cloud.busy) cloudSync();
+    }, 20000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && cloud.space) cloudSync();
+    });
+    window.addEventListener('online', () => { if (cloud.space) cloudSync(); });
+  }
+}
+async function cloudConnectFromInput() {
+  const input = document.getElementById('cloudSpaceInput');
+  const code = (input && input.value ? input.value : '').trim();
+  if (!CLOUD_SPACE_RE.test(code)) { toast('空间码需 6-64 位字母、数字、- 或 _', 'warn'); return; }
+  cloudStoreSpace(code);
+  cloud.state = 'idle';
+  cloud.msg = '已连接，正在同步…';
+  cloudRenderStatus();
+  cloudStart();
+  await cloudSync();
+  toast('已连接云端，开始同步', 'ok');
+  renderSettings();
+}
+function cloudDisconnect() {
+  cloudStoreSpace('');
+  cloud.state = 'off';
+  cloud.msg = '';
+  cloud.last = 0;
+  cloud.pushed = 0;
+  cloud.pulled = 0;
+  renderSettings();
+  toast('已断开云端，记录仍在本机', 'info');
+}
+
 
 function nextSuiteName(preset = state.preset) {
   return `第 ${state.runs.length + 1} 套 · ${preset}`;
@@ -776,6 +1047,22 @@ function updateHeader() {
   updateLiveChip();
   updateDocumentTitle();
 }
+function moveNavThumb(instant = false) {
+  const nav = document.querySelector('.nav');
+  const thumb = document.getElementById('navThumb');
+  const active = document.querySelector('.nav-link[aria-current="page"]');
+  if (!nav || !thumb || !active) return;
+  const navRect = nav.getBoundingClientRect();
+  const activeRect = active.getBoundingClientRect();
+  if (!activeRect.width) return;
+  if (instant) thumb.style.transition = 'none';
+  thumb.style.width = `${activeRect.width}px`;
+  thumb.style.transform = `translateX(${activeRect.left - navRect.left - 4}px)`;
+  if (instant) {
+    void thumb.offsetWidth;
+    thumb.style.transition = '';
+  }
+}
 function clearToasts() {
   const stack = document.getElementById('toastStack');
   if (stack) stack.replaceChildren();
@@ -789,6 +1076,7 @@ function navigate(name, { push = true } = {}) {
     if (link.dataset.viewLink === name) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
+  window.requestAnimationFrame(() => moveNavThumb());
   if (name === 'timer') renderTimer();
   else if (name === 'records') renderRecords();
   else if (name === 'settings') renderSettings();
@@ -802,25 +1090,13 @@ function navigate(name, { push = true } = {}) {
   updateHeader();
 }
 
-function applyTheme(mode, announce = false) {
-  const safe = mode === 'light' ? 'light' : 'dark';
-  state.ui.theme = safe;
-  document.documentElement.dataset.theme = safe;
+function applyTheme() {
+  // Blue-white is the only theme: keep the attribute for CSS hooks and stop
+  // any saved dark preference from bringing the night palette back.
+  state.ui.theme = 'light';
+  document.documentElement.dataset.theme = 'light';
   const meta = document.getElementById('themeColorMeta');
-  if (meta) meta.setAttribute('content', safe === 'dark' ? '#141210' : '#F2EDE4');
-  document.getElementById('iconMoon').toggleAttribute('hidden', safe === 'light');
-  document.getElementById('iconSun').toggleAttribute('hidden', safe === 'dark');
-  const btn = document.getElementById('themeToggle');
-  if (btn) {
-    btn.title = safe === 'dark' ? '切换到日间模式' : '切换到夜间模式';
-    btn.setAttribute('aria-label', btn.title);
-  }
-  if (announce) {
-    saveState();
-    if (currentView === 'records') renderRecords();
-    else if (currentView === 'settings') renderSettings();
-    toast(safe === 'light' ? '已切换到日间模式' : '已切换到夜间模式', 'info');
-  }
+  if (meta) meta.setAttribute('content', '#F4F7FC');
 }
 
 /* ------------------------------------------------------------ install */
@@ -1928,6 +2204,24 @@ function renderSettings() {
       </section>
 
       <div class="settings-right">
+        <section class="card sync-card" aria-label="云端同步">
+          <div class="data-head"><div class="card-title">云端同步</div></div>
+          <div class="sync-status-line">
+            <span class="dot ${cloud.space ? (cloud.state === 'syncing' ? 'dot-busy' : cloud.state === 'error' ? 'dot-error' : 'dot-ok') : ''}" id="cloudDot"></span>
+            <span id="cloudStatusText">${cloudStatusLabel()}</span>
+            <span class="muted" id="cloudMeta">${cloud.last ? '最近同步 ' + new Date(cloud.last).toLocaleTimeString() : (cloud.space ? '等待首次同步' : '默认关闭，填写空间码后开启')}</span>
+          </div>
+          <div class="sync-input-row">
+            <input class="input" id="cloudSpaceInput" type="text" placeholder="6-64 位空间码（推荐点右侧随机生成）" value="${esc(cloud.space)}">
+            <button class="btn btn-ghost btn-sm" type="button" id="cloudGenBtn">随机生成</button>
+          </div>
+          <div class="sync-btn-row">
+            <button class="btn btn-primary btn-sm" type="button" id="cloudConnectBtn">保存并连接</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="cloudSyncBtn">立即同步</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="cloudOffBtn">断开</button>
+          </div>
+          <div class="hint muted">安全提示：请使用 16 位以上随机空间码并妥善保管，避免使用简单数字。</div>
+        </section>
         <section class="card data-card" aria-label="数据与备份">
           <div class="data-head">
             <div class="card-title-lg">数据与备份</div>
@@ -1952,13 +2246,6 @@ function renderSettings() {
           </div>
           <div class="data-divider"></div>
           <div class="appearance-row">
-            <div class="appearance-copy"><strong>外观</strong><span>日间更适合白天，夜间更省眼。</span></div>
-            <div class="seg seg-soft" id="themeSeg" role="group" aria-label="主题">
-              <button type="button" data-theme-mode="dark" aria-pressed="${state.ui.theme === 'dark'}">夜间</button>
-              <button type="button" data-theme-mode="light" aria-pressed="${state.ui.theme === 'light'}">日间</button>
-            </div>
-          </div>
-          <div class="appearance-row">
             <div class="appearance-copy"><strong>计时中保持屏幕常亮</strong><span>支持 Wake Lock 的设备上，避免边做题边黑屏。</span></div>
             <button class="switch" type="button" id="wakeToggle" role="switch" aria-checked="${state.ui.wake}" aria-label="计时中保持屏幕常亮"></button>
           </div>
@@ -1967,7 +2254,7 @@ function renderSettings() {
             <p>${installed ? '从主屏幕图标打开时，即使断网也能使用。' : '添加后可以像 App 一样全屏打开，并且离线可用。'}</p>
             <button class="btn btn-soft btn-sm" type="button" id="installBtn">${ICONS.install}${installed ? '查看说明' : '安装说明'}</button>
           </div>
-          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.1.3 · 与桌面版 v1.8 数据格式互通<br>${storageText}</div>
+          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.3.0 · 与桌面版 v2.0 数据格式互通<br>${storageText}</div>
         </section>
       </div>
     </div>`;
@@ -2045,15 +2332,17 @@ function renderSettings() {
   });
   $('#saveSettingsBtn')?.addEventListener('click', saveSettings);
   document.getElementById('exportJsonBtn')?.addEventListener('click', exportJSON);
+  document.getElementById('cloudGenBtn')?.addEventListener('click', () => {
+    const inp = document.getElementById('cloudSpaceInput');
+    if (inp) inp.value = cloudGenSpace();
+    toast('已生成 16 位随机空间码，点「保存并连接」生效', 'info');
+  });
+  document.getElementById('cloudConnectBtn')?.addEventListener('click', cloudConnectFromInput);
+  document.getElementById('cloudSyncBtn')?.addEventListener('click', () => { if (cloud.space) cloudSync(); else toast('先填写并连接空间码', 'warn'); });
+  document.getElementById('cloudOffBtn')?.addEventListener('click', cloudDisconnect);
   document.getElementById('importJsonBtn')?.addEventListener('click', () => document.getElementById('importFile').click());
   document.getElementById('exportCsvSettingsBtn')?.addEventListener('click', exportCSV);
   document.getElementById('clearHistoryBtn')?.addEventListener('click', clearHistory);
-  $$('#themeSeg button').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyTheme(btn.dataset.themeMode, true);
-      renderSettings();
-    });
-  });
   document.getElementById('wakeToggle')?.addEventListener('click', () => {
     state.ui.wake = !state.ui.wake;
     saveState();
@@ -2245,7 +2534,7 @@ async function handleImportFile(event) {
     draft = null;
     recordsFilter = '全部';
     recordsRange = '10';
-    applyTheme(state.ui.theme, false);
+    applyTheme();
     saveState();
     T = makeTimerFromState();
     renderTimer();
@@ -2290,9 +2579,6 @@ function bindChrome() {
     });
   });
   document.getElementById('liveChip')?.addEventListener('click', () => navigate('timer'));
-  document.getElementById('themeToggle')?.addEventListener('click', () => {
-    applyTheme(state.ui.theme === 'dark' ? 'light' : 'dark', true);
-  });
   document.getElementById('installBannerBtn')?.addEventListener('click', openInstallModal);
   document.getElementById('installBannerClose')?.addEventListener('click', () => {
     document.getElementById('installBanner').hidden = true;
@@ -2369,6 +2655,7 @@ function bindChrome() {
     if (T && (T.total > 0 || T.running) && !T.saved) persistTimer();
   });
   window.addEventListener('resize', () => {
+    moveNavThumb(true);
     if (currentView === 'records') {
       if (window.__chartResize) window.clearTimeout(window.__chartResize);
       window.__chartResize = window.setTimeout(drawChart, 140);
@@ -2382,12 +2669,15 @@ function ensureWakeLock() {
 
 function boot() {
   state = loadState();
-  applyTheme(state.ui.theme, false);
+  applyTheme();
   T = makeTimerFromState();
   bindChrome();
   const initial = location.hash.replace('#', '');
   navigate(['timer', 'records', 'settings'].includes(initial) ? initial : 'timer', { push: false });
   updateDateLabel();
+  window.requestAnimationFrame(() => moveNavThumb(true));
+  document.fonts?.ready.then(() => moveNavThumb(true)).catch(() => {});
+  window.addEventListener('load', () => moveNavThumb(true));
 
   window.setInterval(() => {
     if (T) {
@@ -2419,3 +2709,14 @@ function boot() {
 
 document.addEventListener('DOMContentLoaded', boot);
 
+
+/* ---- v2 Pace Radar helper ---- */
+function paceDeltaText(usedSec, targetSec) {
+  const diff = Math.round(targetSec - usedSec);
+  const abs = Math.abs(diff);
+  const mm = String(Math.floor(abs / 60)).padStart(2, '0');
+  const ss = String(abs % 60).padStart(2, '0');
+  if (diff < 0) return `滞后 ${mm}:${ss}`;
+  if (usedSec >= targetSec * 0.8) return `剩 ${mm}:${ss}（预警）`;
+  return `领先 ${mm}:${ss}`;
+}
