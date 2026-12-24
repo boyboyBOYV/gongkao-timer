@@ -614,10 +614,16 @@ class RecordsPage(tk.Frame):
                 series.append({"key": name, "name": name, "color": color, "values": vals,
                                "visible": name in self.visible})
             target_min = None
-            if 0 < self.filter_index <= len(PRESET_ORDER):
-                target_min = PRESETS[PRESET_ORDER[self.filter_index - 1]]["total_min"]
-            else:
-                target_min = self.store.state["total_target_min"]
+            if self._shown:
+                last_run = self._shown[-1]
+                mod_sum = sum(float(mm.get("target", 0) or 0) for mm in last_run.get("modules", []))
+                if mod_sum > 0:
+                    target_min = mod_sum / 60.0
+            if target_min is None:
+                if 0 < self.filter_index <= len(PRESET_ORDER):
+                    target_min = PRESETS[PRESET_ORDER[self.filter_index - 1]]["total_min"]
+                else:
+                    target_min = self.store.state["total_target_min"]
             self.chart.set_data(points, series, target_min, "time")
             totals = [r["total"] for r in self._shown]
             avg = sum(totals) / len(totals)
