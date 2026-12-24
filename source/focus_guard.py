@@ -123,13 +123,18 @@ class FocusGuard:
     def should_lock(self):
         return bool(self.app.store.focus().get("enabled")) and self.app.timer_page.running
 
-    def start(self):
+    def reset_session(self):
+        self.blocked = 0
+        self._dirty = False
+
+    def start(self, reset=False):
+        if reset:
+            self.reset_session()
         if self._u is None or not self.should_lock():
             return
         if self.active:
             return
         self.active = True
-        self.blocked = 0
         self._schedule()
 
     def stop(self, keep_stats=True):

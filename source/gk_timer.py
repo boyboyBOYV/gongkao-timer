@@ -258,17 +258,17 @@ class App(tk.Tk):
         y = max(0, (sh - h) // 2 - S(10))
         geo = self.store.state.get("ui", {}).get("geometry")
         placed = False
-        if isinstance(geo, str) and geo.count("+") >= 2:
-            try:
-                size, gx, gy = geo.replace("+-", "+-").split("+")
-                if size and "+" not in size:
-                    ww, hh = [int(v) for v in size.split("x")]
-                    gx, gy = int(gx), int(gy)
-                    if ww <= sw and hh <= sh and gx >= -ww // 2 and gy >= -hh // 2:
-                        self.geometry(f"{ww}x{hh}+{gx}+{gy}")
-                        placed = True
-            except Exception:
-                placed = False
+        if isinstance(geo, str):
+            import re as _re
+            m_geo = _re.match(r'^(\d+)x(\d+)\+(-?\d+)\+(-?\d+)$', geo.strip())
+            if m_geo:
+                ww, hh, gx, gy = [int(v) for v in m_geo.groups()]
+                ww = max(S(640), min(ww, sw))
+                hh = max(S(480), min(hh, sh))
+                gx = max(0, min(gx, max(0, sw - ww)))
+                gy = max(0, min(gy, max(0, sh - hh)))
+                self.geometry(f"{ww}x{hh}+{gx}+{gy}")
+                placed = True
         if not placed:
             self.geometry(f"{w}x{h}+{x}+{y}")
 
@@ -492,17 +492,29 @@ class App(tk.Tk):
         self.bind_all("<Key-N>", self._key_next)
         self.bind_all("<Control-Return>", self._key_finish)
 
-    def _key_space(self, _):
+    def _shortcut_allowed(self):
         if self._page != "timer":
+            return False
+        focus = self.focus_get()
+        if focus is None or focus.winfo_toplevel() is not self:
+            return False
+        if isinstance(focus, (tk.Entry, tk.Text)):
+            return False
+        return True
+
+    def _key_space(self, _):
+        if not self._shortcut_allowed():
             return
         self.timer_page.key_toggle()
 
     def _key_next(self, _):
-        if self._page != "timer":
+        if not self._shortcut_allowed():
             return
         self.timer_page.key_next()
 
     def _key_finish(self, _):
+        if not self._shortcut_allowed():
+            return
         if self._page != "timer":
             return
         focus = self.focus_get()

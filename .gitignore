@@ -26,3 +26,9 @@ preview/
 
 # Hallmark 本地校验记录
 .hallmark/
+
+dist_fast_v20/
+build_fast_v20/
+dist_v20/
+build_v20/
+

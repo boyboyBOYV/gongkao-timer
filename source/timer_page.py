@@ -539,7 +539,7 @@ class TimerPage(tk.Frame):
         self._last = time.perf_counter()
         self._refresh(force=True)
         try:
-            self.app.focus_guard.start()
+            self.app.focus_guard.start(reset=True)
         except Exception:
             pass
         self.app.refresh_focus_views()
@@ -748,10 +748,26 @@ class TimerPage(tk.Frame):
             self.active_detail.configure(text=f"目标 {fmt(m['target'])}")
         else:
             self.active_name.configure(text=m["name"], fg=m["color"])
+            diff = m["target"] - m["seconds"]
             detail = f"{fmt(m['seconds'])} / {fmt(m['target'])}"
-            if m["seconds"] > m["target"]:
-                detail += "  已超"
-            self.active_detail.configure(text=detail, fg=TEXT_FAINT)
+            if diff < 0:
+                detail += f"  ·  滞后 {fmt(-diff)}"
+                self.active_detail.configure(text=detail, fg=AMBER)
+                if not m.get("_warned_over"):
+                    m["_warned_over"] = True
+                    try:
+                        import winsound
+                        winsound.MessageBeep(winsound.MB_ICONEXCLAMATION)
+                    except Exception:
+                        pass
+            elif m["seconds"] >= m["target"] * 0.8:
+                detail += f"  ·  剩余 {fmt(diff)}（预警）"
+                self.active_detail.configure(text=detail, fg=AMBER)
+                if not m.get("_warned_80"):
+                    m["_warned_80"] = True
+            else:
+                detail += f"  ·  领先预算 {fmt(diff)}"
+                self.active_detail.configure(text=detail, fg=TEXT_FAINT)
         self.active_dot.delete("all")
         dot_color = m["color"] if self.total > 0 else theme.C("DOT_MUTED")
         self.active_dot.create_oval(0, 0, S(10), S(10), fill=dot_color, outline="")
@@ -786,7 +802,7 @@ class TimerPage(tk.Frame):
         else:
             start_text = "开始计时"
         self.btn_start.set_text(start_text)
-        self.btn_next.set_enabled(self.total > 0)
+        self.btn_next.set_enabled(self.total > 0 and self.active < len(self.modules) - 1)
         self.btn_finish.set_enabled(self.total > 3)
         self.btn_reset.set_enabled(self.total > 0)
         preset = self.store.state.get("preset", "行测")

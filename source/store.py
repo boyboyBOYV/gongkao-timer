@@ -161,8 +161,16 @@ def _clean_runs(raw):
                     score = max(0.0, min(2000.0, float(score)))
                 except Exception:
                     score = None
-            mods.append({"name": mname[:16], "seconds": max(0.0, sec),
-                         "target": max(0.0, target), "score": score})
+            mod_rec = {"name": mname[:16], "seconds": max(0.0, sec),
+                       "target": max(0.0, target), "score": score}
+            for qk in ("q_count", "q_correct"):
+                qv = m.get(qk)
+                if qv not in ("", None):
+                    try:
+                        mod_rec[qk] = max(0, int(qv))
+                    except Exception:
+                        pass
+            mods.append(mod_rec)
         runs.append({
             "id": str(r.get("id") or uuid.uuid4().hex),
             "name": name[:60],

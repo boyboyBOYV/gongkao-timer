@@ -183,7 +183,7 @@ class SettingsPage(tk.Frame):
         metrics.grid_columnconfigure(0, weight=1)
         metrics.grid_columnconfigure(1, weight=1)
         self.metric_values = []
-        for i, cap in enumerate(["套题记录", "平均总用时", "最好成绩", "累计计时"]):
+        for i, cap in enumerate(["套题记录", "平均总用时", "最快完卷", "累计计时"]):
             box = tk.Frame(metrics, bg=SURFACE_2, padx=S(10), pady=S(7),
                            highlightbackground=BORDER_SOFT, highlightthickness=1)
             box.grid(row=i // 2, column=i % 2, sticky="ew",

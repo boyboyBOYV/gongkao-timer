@@ -477,7 +477,34 @@ class ScrollFrame(tk.Frame):
         self._bg = bg
         self.inner.bind("<Configure>", self._on_inner)
         self.canvas.bind("<Configure>", self._on_canvas)
-        self.canvas.bind_all("<MouseWheel>", self._wheel, add="+")
+        self._wheel_bound = False
+        self.bind("<Enter>", self._bind_wheel, add="+")
+        self.bind("<Leave>", self._unbind_wheel, add="+")
+        self.bind("<Destroy>", self._on_destroy, add="+")
+        self.canvas.bind("<Enter>", self._bind_wheel, add="+")
+        self.inner.bind("<Enter>", self._bind_wheel, add="+")
+
+    def _bind_wheel(self, _=None):
+        if not self._wheel_bound and self.winfo_exists():
+            self._wheel_bound = True
+            self.canvas.bind("<MouseWheel>", self._wheel)
+            self.inner.bind("<MouseWheel>", self._wheel)
+            self.bind("<MouseWheel>", self._wheel)
+
+    def _unbind_wheel(self, _=None):
+        if not self._wheel_bound:
+            return
+        self._wheel_bound = False
+        for target in (self.canvas, self.inner, self):
+            try:
+                if target.winfo_exists():
+                    target.unbind("<MouseWheel>")
+            except Exception:
+                pass
+
+    def _on_destroy(self, event):
+        if event.widget is self:
+            self._unbind_wheel()
 
     def _on_inner(self, _):
         bbox = self.canvas.bbox("all")
@@ -489,7 +516,12 @@ class ScrollFrame(tk.Frame):
         self._on_inner(None)
 
     def _wheel(self, event):
-        widget = self.winfo_containing(event.x_root, event.y_root)
+        if not self.winfo_exists():
+            return
+        try:
+            widget = self.winfo_containing(event.x_root, event.y_root)
+        except Exception:
+            return
         inside = False
         w = widget
         while w is not None:

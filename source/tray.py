@@ -217,6 +217,12 @@ class TrayIcon:
             if self._nid and self.icon_added:
                 self._shell.Shell_NotifyIconW(NIM_DELETE, ctypes.byref(self._nid))
                 self.icon_added = False
+            if self.icon:
+                try:
+                    self._u.DestroyIcon(self.icon)
+                except Exception:
+                    pass
+                self.icon = None
             if self.hwnd:
                 self._u.DestroyWindow(self.hwnd)
                 self.hwnd = 0
