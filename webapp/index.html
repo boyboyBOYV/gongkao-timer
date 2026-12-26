@@ -2673,18 +2673,6 @@ const cloud = {
   space: '', state: 'off', msg: '', last: 0, pushed: 0, pulled: 0, busy: false, timer: null,
 };
 
-function cloudGenSpace() {
-  const chars = 'abcdefghijkmnpqrstuvwxyz23456789';
-  let out = '';
-  try {
-    const buf = new Uint8Array(16);
-    crypto.getRandomValues(buf);
-    for (let i = 0; i < buf.length; i++) out += chars[buf[i] % chars.length];
-  } catch (_) {
-    for (let j = 0; j < 16; j++) out += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return out;
-}
 function cloudLoadSpace() {
   try { cloud.space = localStorage.getItem(CLOUD_SPACE_KEY) || ''; } catch (_) { cloud.space = ''; }
   if (!CLOUD_SPACE_RE.test(cloud.space)) cloud.space = '';
@@ -2700,6 +2688,7 @@ function cloudHeaders(extra) {
   return Object.assign({
     apikey: CLOUD_KEY,
     Authorization: `Bearer ${CLOUD_KEY}`,
+    'x-space-code': cloud.space,
     'Content-Type': 'application/json',
   }, extra || {});
 }
@@ -4525,15 +4514,14 @@ function renderSettings() {
             <span class="muted" id="cloudMeta">${cloud.last ? '最近同步 ' + new Date(cloud.last).toLocaleTimeString() : (cloud.space ? '等待首次同步' : '默认关闭，填写空间码后开启')}</span>
           </div>
           <div class="sync-input-row">
-            <input class="input" id="cloudSpaceInput" type="text" placeholder="6-64 位空间码（推荐点右侧随机生成）" value="${esc(cloud.space)}">
-            <button class="btn btn-ghost btn-sm" type="button" id="cloudGenBtn">随机生成</button>
+            <input class="input" id="cloudSpaceInput" type="text" placeholder="输入你的专属空间码" value="${esc(cloud.space)}">
           </div>
           <div class="sync-btn-row">
             <button class="btn btn-primary btn-sm" type="button" id="cloudConnectBtn">保存并连接</button>
             <button class="btn btn-ghost btn-sm" type="button" id="cloudSyncBtn">立即同步</button>
             <button class="btn btn-ghost btn-sm" type="button" id="cloudOffBtn">断开</button>
           </div>
-          <div class="hint muted">安全提示：请使用 16 位以上随机空间码并妥善保管，避免使用简单数字。</div>
+          <div class="hint muted">安全提示：请妥善保管你的专属空间码，不要公开发布。</div>
         </section>
         <section class="card data-card" aria-label="数据与备份">
           <div class="data-head">
@@ -4645,11 +4633,6 @@ function renderSettings() {
   });
   $('#saveSettingsBtn')?.addEventListener('click', saveSettings);
   document.getElementById('exportJsonBtn')?.addEventListener('click', exportJSON);
-  document.getElementById('cloudGenBtn')?.addEventListener('click', () => {
-    const inp = document.getElementById('cloudSpaceInput');
-    if (inp) inp.value = cloudGenSpace();
-    toast('已生成 16 位随机空间码，点「保存并连接」生效', 'info');
-  });
   document.getElementById('cloudConnectBtn')?.addEventListener('click', cloudConnectFromInput);
   document.getElementById('cloudSyncBtn')?.addEventListener('click', () => { if (cloud.space) cloudSync(); else toast('先填写并连接空间码', 'warn'); });
   document.getElementById('cloudOffBtn')?.addEventListener('click', cloudDisconnect);
