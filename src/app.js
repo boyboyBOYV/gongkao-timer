@@ -360,18 +360,6 @@ const cloud = {
   space: '', state: 'off', msg: '', last: 0, pushed: 0, pulled: 0, busy: false, timer: null,
 };
 
-function cloudGenSpace() {
-  const chars = 'abcdefghijkmnpqrstuvwxyz23456789';
-  let out = '';
-  try {
-    const buf = new Uint8Array(16);
-    crypto.getRandomValues(buf);
-    for (let i = 0; i < buf.length; i++) out += chars[buf[i] % chars.length];
-  } catch (_) {
-    for (let j = 0; j < 16; j++) out += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return out;
-}
 function cloudLoadSpace() {
   try { cloud.space = localStorage.getItem(CLOUD_SPACE_KEY) || ''; } catch (_) { cloud.space = ''; }
   if (!CLOUD_SPACE_RE.test(cloud.space)) cloud.space = '';
@@ -387,6 +375,7 @@ function cloudHeaders(extra) {
   return Object.assign({
     apikey: CLOUD_KEY,
     Authorization: `Bearer ${CLOUD_KEY}`,
+    'x-space-code': cloud.space,
     'Content-Type': 'application/json',
   }, extra || {});
 }
@@ -1009,20 +998,24 @@ function confirmDialog({ title, desc = '', okText = '确定', cancelText = '取�
 /* ------------------------------------------------------------ header / nav */
 
 function updateDateLabel() {
-  const el = document.getElementById('dateLabel');
-  if (!el) return;
   const d = new Date();
   const week = '日一二三四五六'[d.getDay()];
-  el.textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · 周${week}`;
+  const text = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · 周${week}`;
+  const el = document.getElementById('dateLabel');
+  if (el) el.textContent = text;
+  const mobileEl = document.getElementById('mobileDateLabel');
+  if (mobileEl) mobileEl.textContent = text;
 }
 function updateLiveChip() {
   const chip = document.getElementById('liveChip');
   const text = document.getElementById('liveText');
   const navTimer = document.querySelector('.nav-link[data-view-link="timer"]');
+  const tabTimer = document.querySelector('.tabbar-btn[data-view-link="timer"]');
   if (!chip || !text) return;
   if (!T || (T.total <= 0 && !T.running)) {
     chip.dataset.state = 'idle';
     navTimer?.classList.remove('is-running');
+    tabTimer?.classList.remove('is-running');
     return;
   }
   const total = displayTotal();
@@ -1034,6 +1027,7 @@ function updateLiveChip() {
   text.textContent = `${label} ${fmt(total)}`;
   chip.title = '点击回到计时页';
   navTimer?.classList.toggle('is-running', T.running);
+  tabTimer?.classList.toggle('is-running', T.running);
 }
 function updateDocumentTitle() {
   if (T && (T.total > 0 || T.running)) {
@@ -1071,11 +1065,22 @@ function navigate(name, { push = true } = {}) {
   if (!['timer', 'records', 'settings'].includes(name)) name = 'timer';
   const changed = currentView !== name;
   currentView = name;
+  document.body.dataset.activeView = name;
   $$('.view').forEach((view) => view.classList.toggle('active', view.dataset.view === name));
   $$('.nav-link[data-view-link]').forEach((link) => {
     if (link.dataset.viewLink === name) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
+  $$('.tabbar-btn[data-view-link]').forEach((btn) => {
+    const active = btn.dataset.viewLink === name;
+    btn.classList.toggle('on', active);
+    if (active) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  });
+  const mobileTitle = document.getElementById('mobilePageTitle');
+  if (mobileTitle) {
+    mobileTitle.textContent = { timer: '计时', records: '记录', settings: '模块设置' }[name] || '计时';
+  }
   window.requestAnimationFrame(() => moveNavThumb());
   if (name === 'timer') renderTimer();
   else if (name === 'records') renderRecords();
@@ -1091,12 +1096,12 @@ function navigate(name, { push = true } = {}) {
 }
 
 function applyTheme() {
-  // Blue-white is the only theme: keep the attribute for CSS hooks and stop
-  // any saved dark preference from bringing the night palette back.
-  state.ui.theme = 'light';
-  document.documentElement.dataset.theme = 'light';
+  // Follow OS appearance automatically (matches cuoti, quick-notes, arbitrary-plan).
+  const isDark = !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  const mode = isDark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = mode;
   const meta = document.getElementById('themeColorMeta');
-  if (meta) meta.setAttribute('content', '#F4F7FC');
+  if (meta) meta.setAttribute('content', isDark ? '#000000' : '#F2F2F7');
 }
 
 /* ------------------------------------------------------------ install */
@@ -2212,15 +2217,14 @@ function renderSettings() {
             <span class="muted" id="cloudMeta">${cloud.last ? '最近同步 ' + new Date(cloud.last).toLocaleTimeString() : (cloud.space ? '等待首次同步' : '默认关闭，填写空间码后开启')}</span>
           </div>
           <div class="sync-input-row">
-            <input class="input" id="cloudSpaceInput" type="text" placeholder="6-64 位空间码（推荐点右侧随机生成）" value="${esc(cloud.space)}">
-            <button class="btn btn-ghost btn-sm" type="button" id="cloudGenBtn">随机生成</button>
+            <input class="input" id="cloudSpaceInput" type="text" placeholder="输入你的专属空间码" value="${esc(cloud.space)}">
           </div>
           <div class="sync-btn-row">
             <button class="btn btn-primary btn-sm" type="button" id="cloudConnectBtn">保存并连接</button>
             <button class="btn btn-ghost btn-sm" type="button" id="cloudSyncBtn">立即同步</button>
             <button class="btn btn-ghost btn-sm" type="button" id="cloudOffBtn">断开</button>
           </div>
-          <div class="hint muted">安全提示：请使用 16 位以上随机空间码并妥善保管，避免使用简单数字。</div>
+          <div class="hint muted">安全提示：请妥善保管你的专属空间码，不要公开发布。</div>
         </section>
         <section class="card data-card" aria-label="数据与备份">
           <div class="data-head">
@@ -2254,7 +2258,7 @@ function renderSettings() {
             <p>${installed ? '从主屏幕图标打开时，即使断网也能使用。' : '添加后可以像 App 一样全屏打开，并且离线可用。'}</p>
             <button class="btn btn-soft btn-sm" type="button" id="installBtn">${ICONS.install}${installed ? '查看说明' : '安装说明'}</button>
           </div>
-          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.3.0 · 与桌面版 v2.0 数据格式互通<br>${storageText}</div>
+          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.4.0 · 与桌面版 v2.1.0 数据格式互通<br>${storageText}</div>
         </section>
       </div>
     </div>`;
@@ -2332,11 +2336,6 @@ function renderSettings() {
   });
   $('#saveSettingsBtn')?.addEventListener('click', saveSettings);
   document.getElementById('exportJsonBtn')?.addEventListener('click', exportJSON);
-  document.getElementById('cloudGenBtn')?.addEventListener('click', () => {
-    const inp = document.getElementById('cloudSpaceInput');
-    if (inp) inp.value = cloudGenSpace();
-    toast('已生成 16 位随机空间码，点「保存并连接」生效', 'info');
-  });
   document.getElementById('cloudConnectBtn')?.addEventListener('click', cloudConnectFromInput);
   document.getElementById('cloudSyncBtn')?.addEventListener('click', () => { if (cloud.space) cloudSync(); else toast('先填写并连接空间码', 'warn'); });
   document.getElementById('cloudOffBtn')?.addEventListener('click', cloudDisconnect);
@@ -2670,6 +2669,12 @@ function ensureWakeLock() {
 function boot() {
   state = loadState();
   applyTheme();
+  const darkMQ = window.matchMedia?.('(prefers-color-scheme: dark)');
+  if (darkMQ) {
+    const onScheme = () => applyTheme();
+    if (typeof darkMQ.addEventListener === 'function') darkMQ.addEventListener('change', onScheme);
+    else if (typeof darkMQ.addListener === 'function') darkMQ.addListener(onScheme);
+  }
   T = makeTimerFromState();
   bindChrome();
   const initial = location.hash.replace('#', '');
