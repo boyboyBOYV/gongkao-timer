@@ -1,5 +1,5 @@
 /* 5ive的考公计时器离线版 service worker：缓存应用外壳，断网也能打开。 */
-const CACHE = 'gkt-web-v2.0.2';
+const CACHE = 'gkt-web-v2.1.0';
 const ASSETS = [
   './',
   './index.html',

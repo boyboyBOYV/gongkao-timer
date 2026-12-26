@@ -998,20 +998,24 @@ function confirmDialog({ title, desc = '', okText = '确定', cancelText = '取�
 /* ------------------------------------------------------------ header / nav */
 
 function updateDateLabel() {
-  const el = document.getElementById('dateLabel');
-  if (!el) return;
   const d = new Date();
   const week = '日一二三四五六'[d.getDay()];
-  el.textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · 周${week}`;
+  const text = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · 周${week}`;
+  const el = document.getElementById('dateLabel');
+  if (el) el.textContent = text;
+  const mobileEl = document.getElementById('mobileDateLabel');
+  if (mobileEl) mobileEl.textContent = text;
 }
 function updateLiveChip() {
   const chip = document.getElementById('liveChip');
   const text = document.getElementById('liveText');
   const navTimer = document.querySelector('.nav-link[data-view-link="timer"]');
+  const tabTimer = document.querySelector('.tabbar-btn[data-view-link="timer"]');
   if (!chip || !text) return;
   if (!T || (T.total <= 0 && !T.running)) {
     chip.dataset.state = 'idle';
     navTimer?.classList.remove('is-running');
+    tabTimer?.classList.remove('is-running');
     return;
   }
   const total = displayTotal();
@@ -1023,6 +1027,7 @@ function updateLiveChip() {
   text.textContent = `${label} ${fmt(total)}`;
   chip.title = '点击回到计时页';
   navTimer?.classList.toggle('is-running', T.running);
+  tabTimer?.classList.toggle('is-running', T.running);
 }
 function updateDocumentTitle() {
   if (T && (T.total > 0 || T.running)) {
@@ -1060,11 +1065,22 @@ function navigate(name, { push = true } = {}) {
   if (!['timer', 'records', 'settings'].includes(name)) name = 'timer';
   const changed = currentView !== name;
   currentView = name;
+  document.body.dataset.activeView = name;
   $$('.view').forEach((view) => view.classList.toggle('active', view.dataset.view === name));
   $$('.nav-link[data-view-link]').forEach((link) => {
     if (link.dataset.viewLink === name) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
+  $$('.tabbar-btn[data-view-link]').forEach((btn) => {
+    const active = btn.dataset.viewLink === name;
+    btn.classList.toggle('on', active);
+    if (active) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  });
+  const mobileTitle = document.getElementById('mobilePageTitle');
+  if (mobileTitle) {
+    mobileTitle.textContent = { timer: '计时', records: '记录', settings: '模块设置' }[name] || '计时';
+  }
   window.requestAnimationFrame(() => moveNavThumb());
   if (name === 'timer') renderTimer();
   else if (name === 'records') renderRecords();
@@ -1080,12 +1096,12 @@ function navigate(name, { push = true } = {}) {
 }
 
 function applyTheme() {
-  // Blue-white is the only theme: keep the attribute for CSS hooks and stop
-  // any saved dark preference from bringing the night palette back.
-  state.ui.theme = 'light';
-  document.documentElement.dataset.theme = 'light';
+  // Follow OS appearance automatically (matches cuoti, quick-notes, arbitrary-plan).
+  const isDark = !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  const mode = isDark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = mode;
   const meta = document.getElementById('themeColorMeta');
-  if (meta) meta.setAttribute('content', '#F4F7FC');
+  if (meta) meta.setAttribute('content', isDark ? '#000000' : '#F2F2F7');
 }
 
 /* ------------------------------------------------------------ install */
@@ -2242,7 +2258,7 @@ function renderSettings() {
             <p>${installed ? '从主屏幕图标打开时，即使断网也能使用。' : '添加后可以像 App 一样全屏打开，并且离线可用。'}</p>
             <button class="btn btn-soft btn-sm" type="button" id="installBtn">${ICONS.install}${installed ? '查看说明' : '安装说明'}</button>
           </div>
-          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.3.1 · 与桌面版 v2.0.1 数据格式互通<br>${storageText}</div>
+          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.4.0 · 与桌面版 v2.1.0 数据格式互通<br>${storageText}</div>
         </section>
       </div>
     </div>`;
@@ -2653,6 +2669,12 @@ function ensureWakeLock() {
 function boot() {
   state = loadState();
   applyTheme();
+  const darkMQ = window.matchMedia?.('(prefers-color-scheme: dark)');
+  if (darkMQ) {
+    const onScheme = () => applyTheme();
+    if (typeof darkMQ.addEventListener === 'function') darkMQ.addEventListener('change', onScheme);
+    else if (typeof darkMQ.addListener === 'function') darkMQ.addListener(onScheme);
+  }
   T = makeTimerFromState();
   bindChrome();
   const initial = location.hash.replace('#', '');

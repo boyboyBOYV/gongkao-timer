@@ -138,8 +138,8 @@ class Header(tk.Frame):
         self.after(20000, self._tick_clock)
 
     def _draw_logo(self, c):
-        round_rect(c, 0, 0, S(34), S(34), S(11), ACCENT, outline="")
-        c.create_line(S(13), S(2), S(23), S(2), fill="#9CC9FF", width=1)
+        round_rect(c, 0, 0, S(34), S(34), S(10), theme.C("ACCENT"), outline="")
+        c.create_line(S(11), S(2), S(23), S(2), fill="#66B2FF", width=1)
         c.create_text(S(17), S(17), text="5", fill=theme.C("ACCENT_INK"),
                       font=get_font(19, "bold", FONT_UI), anchor="center")
 

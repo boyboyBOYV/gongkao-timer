@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F4F7FC" id="themeColorMeta">
-  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#F2F2F7" id="themeColorMeta">
+  <meta name="color-scheme" content="light dark">
   <meta name="description" content="5ive的考公计时器离线网页版：行测、申论、公安分模块计时，套题记录与得分趋势，数据只存在本机，可添加到主屏幕离线使用。">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="5ive的考公计时器">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="format-detection" content="telephone=no">
@@ -19,23 +19,21 @@
 /*__CSS__*/
   </style>
 </head>
-<body>
+<body data-active-view="timer">
   <header class="app-header">
     <div class="header-inner">
       <a class="brand" href="#timer" data-view-link="timer" aria-label="5ive的考公计时器首页">
         <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true">
           <defs>
             <linearGradient id="logoFace" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#5AC8FA"/>
-              <stop offset=".55" stop-color="#0071E3"/>
-              <stop offset="1" stop-color="#0A5BC4"/>
+              <stop offset="0" stop-color="#4DA3FF"/>
+              <stop offset=".55" stop-color="#007AFF"/>
+              <stop offset="1" stop-color="#0055D4"/>
             </linearGradient>
           </defs>
-          <rect x=".5" y=".5" width="39" height="39" rx="12" fill="url(#logoFace)"/>
-          <rect x=".5" y=".5" width="39" height="39" rx="12" fill="none"
-                stroke="rgba(255,255,255,.34)" stroke-width="1"/>
-          <path d="M8 1.6h24a6.4 6.4 0 0 1 6.4 6.4v2.4A28 28 0 0 0 8 4.2Z"
-                fill="rgba(255,255,255,.22)"/>
+          <rect x=".5" y=".5" width="39" height="39" rx="11" fill="url(#logoFace)"/>
+          <rect x=".5" y=".5" width="39" height="39" rx="11" fill="none"
+                stroke="rgba(255,255,255,.28)" stroke-width="1"/>
           <text x="20" y="27.2" text-anchor="middle" fill="#fff"
                 font-size="24" font-weight="600" letter-spacing="-1">5</text>
         </svg>
@@ -47,11 +45,11 @@
 
       <nav class="nav" aria-label="主导航">
         <span class="nav-thumb" id="navThumb" aria-hidden="true"></span>
-        <button class="nav-link" data-view-link="timer" aria-current="page">
+        <button class="nav-link" type="button" data-view-link="timer" aria-current="page">
           <span class="nav-dot" aria-hidden="true"></span><span>计时</span>
         </button>
-        <button class="nav-link" data-view-link="records"><span>记录</span></button>
-        <button class="nav-link" data-view-link="settings"><span>模块设置</span></button>
+        <button class="nav-link" type="button" data-view-link="records"><span>记录</span></button>
+        <button class="nav-link" type="button" data-view-link="settings"><span>模块设置</span></button>
       </nav>
 
       <div class="header-right">
@@ -73,10 +71,55 @@
   </div>
 
   <main class="main">
+    <div class="mobile-hero" id="mobileHero">
+      <div class="mobile-date" id="mobileDateLabel"></div>
+      <h1 class="mobile-large-title" id="mobilePageTitle">计时</h1>
+    </div>
+
     <section class="view active" id="view-timer" data-view="timer" aria-label="计时"></section>
     <section class="view" id="view-records" data-view="records" aria-label="记录"></section>
     <section class="view" id="view-settings" data-view="settings" aria-label="模块设置"></section>
   </main>
+
+  <nav class="tabbar" id="mobileTabbar" aria-label="底部导航">
+    <button class="tabbar-btn on" type="button" data-view-link="timer" aria-current="page">
+      <span class="tabbar-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="13" r="8"/>
+          <path d="M12 9v4l2.6 1.8"/>
+          <path d="M9.5 2.5h5"/>
+          <path d="M12 2.5V5"/>
+        </svg>
+        <span class="tabbar-dot" aria-hidden="true"></span>
+      </span>
+      <span>计时</span>
+    </button>
+    <button class="tabbar-btn" type="button" data-view-link="records">
+      <span class="tabbar-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19h16"/>
+          <path d="M6.5 15l4-4.5 3.5 3 4.5-6"/>
+          <circle cx="10.5" cy="10.5" r="1"/>
+          <circle cx="14" cy="13.5" r="1"/>
+          <circle cx="18.5" cy="7.5" r="1"/>
+        </svg>
+      </span>
+      <span>记录</span>
+    </button>
+    <button class="tabbar-btn" type="button" data-view-link="settings">
+      <span class="tabbar-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="17" x2="20" y2="17"/>
+          <circle cx="9" cy="7" r="2" fill="var(--tabbar-bg)"/>
+          <circle cx="15.5" cy="12" r="2" fill="var(--tabbar-bg)"/>
+          <circle cx="10.5" cy="17" r="2" fill="var(--tabbar-bg)"/>
+        </svg>
+      </span>
+      <span>设置</span>
+    </button>
+  </nav>
 
   <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
