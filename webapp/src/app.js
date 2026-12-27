@@ -2258,7 +2258,7 @@ function renderSettings() {
             <p>${installed ? '从主屏幕图标打开时，即使断网也能使用。' : '添加后可以像 App 一样全屏打开，并且离线可用。'}</p>
             <button class="btn btn-soft btn-sm" type="button" id="installBtn">${ICONS.install}${installed ? '查看说明' : '安装说明'}</button>
           </div>
-          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.4.0 · 与桌面版 v2.1.0 数据格式互通<br>${storageText}</div>
+          <div class="version-line">5ive的考公计时器 · 离线网页版 v1.4.1 · 与桌面版 v2.1.1 数据格式互通<br>${storageText}</div>
         </section>
       </div>
     </div>`;
@@ -2707,7 +2707,17 @@ function boot() {
   }
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('./sw.js').catch(() => { /* offline registration is best effort */ });
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      if (T && (T.running || T.total > 0)) return;
+      reloaded = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => { try { reg.update(); } catch (_) { /* ignore */ } })
+      .catch(() => { /* offline registration is best effort */ });
   }
   showInstallBanner();
 }

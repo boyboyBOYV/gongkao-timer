@@ -138,10 +138,36 @@ class Header(tk.Frame):
         self.after(20000, self._tick_clock)
 
     def _draw_logo(self, c):
-        round_rect(c, 0, 0, S(34), S(34), S(10), theme.C("ACCENT"), outline="")
-        c.create_line(S(11), S(2), S(23), S(2), fill="#66B2FF", width=1)
-        c.create_text(S(17), S(17), text="5", fill=theme.C("ACCENT_INK"),
-                      font=get_font(19, "bold", FONT_UI), anchor="center")
+        import math
+        s = S(34)
+        round_rect(c, 0, 0, s, s, S(9), theme.C("ACCENT"), outline="")
+        c.create_line(S(9), S(2), S(25), S(2), fill="#66B2FF", width=1)
+        cx, cy, r = s * 0.50, s * 0.545, s * 0.275
+        # Top crown button & stem
+        round_rect(c, cx - s * 0.085, s * 0.14, cx + s * 0.085, s * 0.20, S(2), "#FFFFFF", outline="")
+        c.create_rectangle(cx - s * 0.032, s * 0.19, cx + s * 0.032, s * 0.30, fill="#FFFFFF", outline="")
+        # Right-top split button (~42 deg)
+        bx = cx + (r + s * 0.045) * math.cos(math.radians(-48))
+        by = cy + (r + s * 0.045) * math.sin(math.radians(-48))
+        c.create_oval(bx - s * 0.04, by - s * 0.04, bx + s * 0.04, by + s * 0.04,
+                      fill="#FFFFFF", outline="")
+        # White dial
+        c.create_oval(cx - r, cy - r, cx + r, cy + r, fill="#FFFFFF", outline="")
+        # Subtle track & active blue arc (-90 deg clockwise to +15 deg => Tk start=90, extent=-105)
+        ri = r * 0.74
+        c.create_oval(cx - ri, cy - ri, cx + ri, cy + ri, outline="#E6ECF5", width=max(2, S(1.6)))
+        c.create_arc(cx - ri, cy - ri, cx + ri, cy + ri, start=90, extent=-105,
+                     style="arc", outline=theme.C("ACCENT"), width=max(2, S(1.9)))
+        # Dark carbon hand pointing along +15 deg
+        ang = math.radians(15)
+        hl = r * 0.58
+        c.create_line(cx, cy, cx + hl * math.cos(ang), cy + hl * math.sin(ang),
+                      fill="#1D1D1F", width=max(2, S(1.7)), capstyle="round")
+        # Center pivot: dark ring + Apple orange core
+        rp = max(2, s * 0.048)
+        rc = max(1, s * 0.023)
+        c.create_oval(cx - rp, cy - rp, cx + rp, cy + rp, fill="#1D1D1F", outline="")
+        c.create_oval(cx - rc, cy - rc, cx + rc, cy + rc, fill="#FF9500", outline="")
 
 
 class App(tk.Tk):
