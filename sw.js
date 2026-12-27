@@ -1,9 +1,10 @@
-/* 5ive的考公计时器离线版 service worker：缓存应用外壳，断网也能打开。 */
-const CACHE = 'gkt-web-v2.1.0';
+/* 5ive的考公计时器离线版 service worker：联网优先拉取最新界面，断网无缝回退缓存。 */
+const CACHE = 'gkt-web-v2.2.0';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
@@ -32,27 +33,39 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // 页面导航：Network-First（联网永远拿到最新 UI，断网回退缓存）
   if (request.mode === 'navigate') {
-    const refresh = fetch(request)
-      .then((response) => {
-        if (response && response.ok && response.type === 'basic') {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => {});
-        }
-        return response;
-      })
-      .catch(() => null);
-
     event.respondWith(
-      caches.match('./index.html').then((hit) => {
-        if (hit) {
-          event.waitUntil(refresh);
-          return hit;
-        }
-        return refresh.then((r) => r || new Response('离线状态下无法加载页面，请联网后重试。', {
+      fetch(request, { cache: 'no-cache' })
+        .then((response) => {
+          if (response && response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match('./index.html').then((hit) => hit || new Response('离线状态下无法加载页面，请联网后重试。', {
           status: 503,
           headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        }));
+        })))
+    );
+    return;
+  }
+
+  // 图标与 manifest：Stale-While-Revalidate（秒开同时后台刷新最新图标）
+  if (url.pathname.includes('/icons/') || url.pathname.endsWith('/manifest.webmanifest')) {
+    event.respondWith(
+      caches.match(request).then((hit) => {
+        const refresh = fetch(request, { cache: 'no-cache' })
+          .then((response) => {
+            if (response && response.ok && response.type === 'basic') {
+              const copy = response.clone();
+              caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+            }
+            return response;
+          })
+          .catch(() => hit);
+        return hit || refresh;
       })
     );
     return;
