@@ -115,6 +115,8 @@ def _bind(api):
     u.LoadImageW.restype = wintypes.HANDLE
     u.LoadIconW.argtypes = [wintypes.HINSTANCE, ctypes.c_void_p]
     u.LoadIconW.restype = wintypes.HICON
+    u.DestroyIcon.argtypes = [wintypes.HICON]
+    u.DestroyIcon.restype = wintypes.BOOL
     u.LoadCursorW.argtypes = [wintypes.HINSTANCE, ctypes.c_void_p]
     u.LoadCursorW.restype = wintypes.HANDLE
     shell = ctypes.windll.shell32
@@ -148,6 +150,7 @@ class TrayIcon:
         self.icon_path = icon_path
         self.hwnd = 0
         self.icon = None
+        self._owns_icon = False
         self.icon_added = False
         self.events = collections.deque()
         self._nid = None
@@ -188,7 +191,9 @@ class TrayIcon:
             h = u.LoadImageW(None, self.icon_path, IMAGE_ICON, 0, 0,
                              LR_LOADFROMFILE | LR_DEFAULTSIZE)
             if h:
+                self._owns_icon = True
                 return h
+        self._owns_icon = False
         return u.LoadIconW(None, IDI_APPLICATION)
 
     def add_icon(self):
@@ -218,11 +223,13 @@ class TrayIcon:
                 self._shell.Shell_NotifyIconW(NIM_DELETE, ctypes.byref(self._nid))
                 self.icon_added = False
             if self.icon:
-                try:
-                    self._u.DestroyIcon(self.icon)
-                except Exception:
-                    pass
+                if self._owns_icon:
+                    try:
+                        self._u.DestroyIcon(self.icon)
+                    except Exception:
+                        pass
                 self.icon = None
+                self._owns_icon = False
             if self.hwnd:
                 self._u.DestroyWindow(self.hwnd)
                 self.hwnd = 0
@@ -249,7 +256,7 @@ class TrayIcon:
                 return 0
             if msg == WM_DESTROY:
                 return 0
-            if msg == self._taskbar_created:
+            if self._taskbar_created and msg == self._taskbar_created:
                 self.add_icon()
                 return 0
         except Exception:

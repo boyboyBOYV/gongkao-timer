@@ -2559,7 +2559,16 @@ function cleanRun(raw) {
         const s = Number(score);
         score = Number.isFinite(s) ? clamp(s, 0, 2000) : null;
       }
-      mods.push({ name: mname, seconds, target, score });
+      const modRec = { name: mname, seconds, target, score };
+      if (m.q_count !== '' && m.q_count !== null && m.q_count !== undefined) {
+        const qc = Number(m.q_count);
+        if (Number.isFinite(qc)) modRec.q_count = Math.max(0, Math.round(qc));
+      }
+      if (m.q_correct !== '' && m.q_correct !== null && m.q_correct !== undefined) {
+        const qr = Number(m.q_correct);
+        if (Number.isFinite(qr)) modRec.q_correct = Math.max(0, Math.round(qr));
+      }
+      mods.push(modRec);
     });
   }
   const computed = mods.reduce((sum, m) => sum + m.seconds, 0);
@@ -2693,7 +2702,7 @@ function saveState() {
 
 /* ------------------------------------------------------------ cloud sync */
 const cloud = {
-  space: '', state: 'off', msg: '', last: 0, pushed: 0, pulled: 0, busy: false, timer: null,
+  space: '', state: 'off', msg: '', last: 0, pushed: 0, pulled: 0, busy: false, timer: null, bound: false,
 };
 
 function cloudLoadSpace() {
@@ -2739,7 +2748,12 @@ function cloudRunPayload(run) {
     date: run.date,
     created: run.created,
     total: run.total,
-    modules: (run.modules || []).map((m) => ({ name: m.name, seconds: m.seconds, target: m.target, score: m.score })),
+    modules: (run.modules || []).map((m) => {
+      const out = { name: m.name, seconds: m.seconds, target: m.target, score: m.score };
+      if (m.q_count !== undefined && m.q_count !== null) out.q_count = m.q_count;
+      if (m.q_correct !== undefined && m.q_correct !== null) out.q_correct = m.q_correct;
+      return out;
+    }),
     u: Number(run.u || 0),
   };
 }
@@ -2770,8 +2784,8 @@ function cloudStatusLabel() {
   return '已连接';
 }
 function cloudRenderStatus() {
-  const label = document.getElementById('cloudStateText');
-  const detail = document.getElementById('cloudDetail');
+  const label = document.getElementById('cloudStatusText');
+  const detail = document.getElementById('cloudMeta');
   const dot = document.getElementById('cloudDot');
   if (label) label.textContent = cloudStatusLabel();
   if (dot) {
@@ -2780,14 +2794,15 @@ function cloudRenderStatus() {
   }
   if (detail) {
     if (!cloud.space) {
-      detail.textContent = '数据只在本机；填好空间码后两台设备自动互通。';
+      detail.textContent = '默认关闭，填写空间码后开启';
     } else {
-      const bits = [`空间码 ${cloud.space}`];
+      const bits = [];
       if (cloud.last) {
-        const d = new Date(cloud.last);
-        bits.push(`上次同步 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+        bits.push(`最近同步 ${new Date(cloud.last).toLocaleTimeString()}`);
+      } else {
+        bits.push('等待首次同步');
       }
-      if (cloud.msg) bits.push(cloud.msg);
+      if (cloud.msg && cloud.msg !== '已同步') bits.push(cloud.msg);
       if (cloud.pushed || cloud.pulled) bits.push(`上传 ${cloud.pushed} · 接收 ${cloud.pulled}`);
       detail.textContent = bits.join(' · ');
     }
@@ -2798,13 +2813,14 @@ function cloudRenderStatus() {
   }
 }
 async function cloudSync() {
-  if (!cloud.space || cloud.busy) return;
+  if (!cloud.space || cloud.busy) return false;
   cloud.busy = true;
   cloud.state = 'syncing';
   cloudRenderStatus();
   let changed = false;
   let pulled = 0;
   let pushed = 0;
+  let ok = false;
   try {
     const rows = await cloudFetchRows();
     const map = new Map();
@@ -2829,7 +2845,9 @@ async function cloudSync() {
       const localU = Number(run.u || 0);
       const item = map.get('run:' + id);
       if (!item) {
-        toPush.push({ key: 'run:' + id, payload: cloudRunPayload(run), ts: localU || Date.now() });
+        const ts = localU || Date.now();
+        run.u = ts;
+        toPush.push({ key: 'run:' + id, payload: cloudRunPayload(run), ts });
         return;
       }
       if (item.payload && item.payload.deleted) {
@@ -2873,7 +2891,7 @@ async function cloudSync() {
     Object.keys(state.deleted).forEach((id) => {
       const ts = Number(state.deleted[id]) || 0;
       const item = map.get('run:' + id);
-      if (item && item.ts >= ts) { delete state.deleted[id]; return; }
+      if (item && item.ts >= ts) { delete state.deleted[id]; changed = true; return; }
       toPush.push({ key: 'run:' + id, payload: { id, deleted: true }, ts });
       if (local.has(id) && Number(local.get(id).u || 0) <= ts) local.delete(id);
     });
@@ -2893,23 +2911,28 @@ async function cloudSync() {
     cloud.last = Date.now();
     cloud.pushed = pushed;
     cloud.pulled = pulled;
+    ok = true;
   } catch (err) {
     cloud.state = 'error';
     cloud.msg = String(err && err.message ? err.message : err).slice(0, 80);
+    ok = false;
   } finally {
     cloud.busy = false;
     cloudRenderStatus();
-    if (currentView === 'settings') cloudRenderStatus();
   }
+  return ok;
 }
-function cloudStart() {
+function cloudStart(skipSync = false) {
   cloudLoadSpace();
   if (!cloud.space) return;
-  cloudSync();
+  if (!skipSync) cloudSync();
   if (!cloud.timer) {
     cloud.timer = window.setInterval(() => {
       if (document.visibilityState === 'visible' && cloud.space && !cloud.busy) cloudSync();
     }, 20000);
+  }
+  if (!cloud.bound) {
+    cloud.bound = true;
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && cloud.space) cloudSync();
     });
@@ -2920,16 +2943,22 @@ async function cloudConnectFromInput() {
   const input = document.getElementById('cloudSpaceInput');
   const code = (input && input.value ? input.value : '').trim();
   if (!CLOUD_SPACE_RE.test(code)) { toast('空间码需 6-64 位字母、数字、- 或 _', 'warn'); return; }
+  if (cloud.busy) { toast('正在同步中，请稍候', 'info'); return; }
   cloudStoreSpace(code);
   cloud.state = 'idle';
   cloud.msg = '已连接，正在同步…';
   cloudRenderStatus();
-  cloudStart();
-  await cloudSync();
-  toast('已连接云端，开始同步', 'ok');
+  const ok = await cloudSync();
+  cloudStart(true);
+  if (ok) toast('已连接云端，同步成功', 'ok');
+  else toast(`同步失败：${cloud.msg || '请检查空间码或网络'}`, 'error');
   renderSettings();
 }
 function cloudDisconnect() {
+  if (cloud.timer) {
+    window.clearInterval(cloud.timer);
+    cloud.timer = null;
+  }
   cloudStoreSpace('');
   cloud.state = 'off';
   cloud.msg = '';
@@ -3158,6 +3187,7 @@ async function finishTimer() {
       target: Math.round(m.target * 10) / 10,
       score: null,
     })),
+    u: Date.now(),
   };
   stopClock();
   state.runs.push(run);
@@ -3202,6 +3232,7 @@ async function switchPreset(preset) {
   state.preset = preset;
   state.modules = presetModules(preset);
   state.totalTargetMin = PRESETS[preset].totalMin;
+  state.prefsU = Date.now();
   state.timer = null;
   T = makeTimerFromState();
   draft = null;
@@ -4357,10 +4388,14 @@ function openEditRun(id) {
               if (!Number.isFinite(s) || s < 0 || s > 2000) throw new Error('得分请填 0 - 2000 之间的数字，或留空');
               score = s;
             }
-            next.push({ name: run.modules[i].name, seconds, target: run.modules[i].target, score });
+            const modOut = { name: run.modules[i].name, seconds, target: run.modules[i].target, score };
+            if (run.modules[i].q_count !== undefined && run.modules[i].q_count !== null) modOut.q_count = run.modules[i].q_count;
+            if (run.modules[i].q_correct !== undefined && run.modules[i].q_correct !== null) modOut.q_correct = run.modules[i].q_correct;
+            next.push(modOut);
           });
           run.modules = next;
           run.total = next.reduce((sum, m) => sum + m.seconds, 0);
+          run.u = Date.now();
           saveState();
           renderRecords();
           toast('本套用时 / 分数已更新', 'ok');
@@ -4404,6 +4439,7 @@ async function renameRun(id) {
           const name = document.getElementById('renameInput').value.trim();
           if (!name) throw new Error('名称不能为空');
           run.name = name.slice(0, 60);
+          run.u = Date.now();
           saveState();
           renderRecords();
           toast('名称已更新', 'ok');
@@ -4423,6 +4459,8 @@ async function deleteRun(id) {
     danger: true,
   });
   if (!ok) return;
+  if (!state.deleted || typeof state.deleted !== 'object') state.deleted = {};
+  state.deleted[id] = Date.now();
   state.runs = state.runs.filter((r) => r.id !== id);
   if (selectedRunId === id) selectedRunId = null;
   saveState();
@@ -4715,6 +4753,7 @@ function saveSettings() {
     targetMin: Math.round(m.targetMin * 10) / 10,
   }));
   state.totalTargetMin = Math.round(total * 10) / 10;
+  state.prefsU = Date.now();
   state.timer = T && !T.saved ? state.timer : null;
   saveState();
   const active = T && (T.total > 0 || T.running) && !T.saved;
@@ -4895,6 +4934,9 @@ async function clearHistory() {
     danger: true,
   });
   if (!ok) return;
+  if (!state.deleted || typeof state.deleted !== 'object') state.deleted = {};
+  const delTs = Date.now();
+  state.runs.forEach((r) => { state.deleted[r.id] = delTs; });
   state.runs = [];
   selectedRunId = null;
   saveState();
@@ -4961,7 +5003,7 @@ function bindChrome() {
         commitClock();
         persistTimer();
       }
-      hiddenAt = Date.now();
+      if (!hiddenAt) hiddenAt = Date.now();
       return;
     }
     const away = hiddenAt ? (Date.now() - hiddenAt) / 1000 : 0;
@@ -5028,11 +5070,14 @@ function boot() {
   }, 250);
 
   window.setInterval(() => {
+    if (document.visibilityState === 'hidden') return;
     if (T && (T.total > 0 || T.running || T.paused)) persistTimer();
     updateDateLabel();
   }, 5000);
 
   window.setInterval(updateDateLabel, 60000);
+
+  cloudStart();
 
   if (T?.autoPaused) {
     window.setTimeout(() => toast('距离上次记录已超过 30 分钟，已自动暂停，避免把离开的时间算进去。', 'warn', 4200), 1300);

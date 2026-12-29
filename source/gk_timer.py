@@ -97,6 +97,10 @@ def resource_path(name):
     return os.path.join(here, name)
 
 
+def _weekday_char(tm_wday):
+    return "一二三四五六日"[tm_wday]
+
+
 class Header(tk.Frame):
     def __init__(self, master, on_tab, initial=0):
         super().__init__(master, bg=HEADER, height=S(66))
@@ -132,7 +136,7 @@ class Header(tk.Frame):
 
     def _tick_clock(self):
         now = time.localtime()
-        week = "日一二三四五六"[now.tm_wday]
+        week = _weekday_char(now.tm_wday)
         self.clock.configure(text=f"{now.tm_year} 年 {now.tm_mon} 月 {now.tm_mday} 日 · 周{week} · "
                                   f"{now.tm_hour:02d}:{now.tm_min:02d}")
         self.after(20000, self._tick_clock)
@@ -616,18 +620,30 @@ def _single_instance():
     """Keep one running copy; bring the existing window forward instead of
     letting a second process overwrite the same JSON data."""
     try:
-        kernel32 = ctypes.windll.kernel32
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         kernel32.CreateMutexW.restype = ctypes.c_void_p
         kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
-        kernel32.GetLastError.restype = ctypes.c_uint
         handle = kernel32.CreateMutexW(None, False, "Local\\GongkaoTimer_SingleInstance")
-        if kernel32.GetLastError() != 183:
+        if ctypes.get_last_error() != 183:
             return handle
-        user32 = ctypes.windll.user32
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+        woke_tray = False
+        try:
+            user32.FindWindowW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p]
+            user32.FindWindowW.restype = ctypes.c_void_p
+            user32.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint,
+                                            ctypes.c_size_t, ctypes.c_size_t]
+            tray = user32.FindWindowW(WINDOW_CLASS, None)
+            if tray:
+                woke_tray = bool(user32.PostMessageW(tray, TRAY_RESTORE, 0, 0))
+        except Exception:
+            pass
         found = []
         proc = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
         user32.GetWindowTextLengthW.argtypes = [ctypes.c_void_p]
         user32.GetWindowTextW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
+        user32.GetClassNameW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
+        user32.GetClassNameW.restype = ctypes.c_int
         user32.IsWindowVisible.argtypes = [ctypes.c_void_p]
         user32.ShowWindow.argtypes = [ctypes.c_void_p, ctypes.c_int]
         user32.SetForegroundWindow.argtypes = [ctypes.c_void_p]
@@ -638,27 +654,22 @@ def _single_instance():
         def visit(hwnd, _):
             n = user32.GetWindowTextLengthW(hwnd)
             if n:
+                cls_buf = ctypes.create_unicode_buffer(64)
+                user32.GetClassNameW(hwnd, cls_buf, 64)
+                if cls_buf.value != "TkTopLevel":
+                    return True
                 buf = ctypes.create_unicode_buffer(n + 1)
                 user32.GetWindowTextW(hwnd, buf, n + 1)
-                if "5ive的考公计时器" in buf.value:
+                title = buf.value
+                if title == APP_TITLE or title.endswith(" · 5ive的考公计时器"):
                     found.append(hwnd)
             return True
 
         user32.EnumWindows(proc(visit), None)
         if found:
-            try:
-                user32.FindWindowW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p]
-                user32.FindWindowW.restype = ctypes.c_void_p
-                user32.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint,
-                                                ctypes.c_size_t, ctypes.c_size_t]
-                tray = user32.FindWindowW(WINDOW_CLASS, None)
-                if tray:
-                    user32.PostMessageW(tray, TRAY_RESTORE, 0, 0)
-            except Exception:
-                pass
             user32.ShowWindow(found[0], 9)
             user32.SetForegroundWindow(found[0])
-        else:
+        elif not woke_tray:
             user32.MessageBoxW(None, "5ive的考公计时器已经在运行，请查看任务栏。",
                                "5ive的考公计时器", 0x40)
         return None

@@ -635,6 +635,8 @@ class TimerPage(tk.Frame):
         self.active = start_index if 0 <= start_index < len(self.modules) else 0
         for m in self.modules:
             m["seconds"] = 0.0
+            m.pop("_warned_over", None)
+            m.pop("_warned_80", None)
         self.saved = True
         self._started_at = None
         if not keep_name:
@@ -715,8 +717,9 @@ class TimerPage(tk.Frame):
     def _tick(self):
         if not self.winfo_exists():
             return
-        self._accumulate()
-        self._refresh()
+        if self.running:
+            self._accumulate()
+            self._refresh()
         self._tick_job = self.after(220, self._tick)
 
     def _refresh(self, force=False):

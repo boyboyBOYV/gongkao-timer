@@ -47,6 +47,7 @@ class FocusGuard:
         self.app = app
         self.active = False
         self.blocked = 0
+        self._flushed_blocked = 0
         self.last_blocked = ""
         self._job = None
         self._last_toast = 0.0
@@ -125,6 +126,7 @@ class FocusGuard:
 
     def reset_session(self):
         self.blocked = 0
+        self._flushed_blocked = 0
         self._dirty = False
 
     def start(self, reset=False):
@@ -146,11 +148,15 @@ class FocusGuard:
                 pass
             self._job = None
         if self._dirty:
-            focus = self.app.store.focus()
-            self.app.store.save_focus(blocked=int(focus.get("blocked", 0)) + self.blocked)
+            delta = self.blocked - self._flushed_blocked
+            if delta > 0:
+                focus = self.app.store.focus()
+                self.app.store.save_focus(blocked=int(focus.get("blocked", 0)) + delta)
+                self._flushed_blocked = self.blocked
             self._dirty = False
         if not keep_stats:
             self.blocked = 0
+            self._flushed_blocked = 0
 
     def _schedule(self):
         self._job = self.app.after(int(self.INTERVAL * 1000), self._poll)

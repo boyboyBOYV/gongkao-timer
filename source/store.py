@@ -247,7 +247,10 @@ class Store:
 
     # ---------------------------------------------------------- runs
     def add_run(self, run):
-        run = _clean_runs([run])[0]
+        cleaned = _clean_runs([run])
+        if not cleaned:
+            return None
+        run = cleaned[0]
         self.state["runs"].append(run)
         self.save()
         return run
@@ -287,12 +290,20 @@ class Store:
                 except Exception:
                     score = old.get("score")
             scores.append(score)
-            new_modules.append({
+            mod_rec = {
                 "name": old["name"],
                 "seconds": round(seconds, 1),
                 "target": old.get("target", 0),
                 "score": score,
-            })
+            }
+            for qk in ("q_count", "q_correct"):
+                qv = item.get(qk, old.get(qk))
+                if qv not in ("", None):
+                    try:
+                        mod_rec[qk] = max(0, int(qv))
+                    except Exception:
+                        pass
+            new_modules.append(mod_rec)
         if not new_modules:
             return run
         run["modules"] = new_modules
