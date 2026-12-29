@@ -73,14 +73,8 @@ sp = app.settings_page
 rp = app.records_page
 app.update()
 
-check(app.theme_mode == "dark" and theme_mod.MODE == "dark", "starts in dark theme")
-app.toggle_theme()
-app.update()
-check(app.theme_mode == "light" and theme_mod.MODE == "light", "switch to light theme")
-check(app.cget("bg") == theme_mod.LIGHT["BG"], "root repainted for day theme")
-app.toggle_theme()
-app.update()
-check(app.theme_mode == "dark" and app.cget("bg") == theme_mod.DARK["BG"], "switch back to dark")
+check(app.theme_mode == "light" and theme_mod.MODE == "light", "starts in light theme")
+check(app.cget("bg") == theme_mod.LIGHT["BG"], "root painted in light theme")
 
 tp.start()
 time.sleep(2.0)
@@ -127,13 +121,8 @@ check(tp.active == 2 and tp.total == 0, "start begins at the chosen module")
 time.sleep(3.3)
 app.update()
 check(tp.running and tp.total >= 3.2, "sequential timer runs")
-before_total = tp.total
-app.toggle_theme()
-app.update()
-check(tp.running and tp.active == 2 and tp.total >= before_total,
-      "theme switch keeps running timer on the chosen module")
-app.toggle_theme()
-app.update()
+check(tp.running and tp.active == 2 and tp.total >= 3.2,
+      "running timer stays on the chosen module")
 tp.switch_module(4, quiet=True)
 app.update()
 check(tp.active == 4, "clicking a subject row jumps straight to it")

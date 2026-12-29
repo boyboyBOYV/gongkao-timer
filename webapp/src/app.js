@@ -2267,7 +2267,7 @@ function renderSettings() {
         <section class="card data-card" aria-label="数据与备份">
           <div class="data-head">
             <div class="card-title-lg">数据与备份</div>
-            <div class="data-sub">所有记录只保存在这台设备的浏览器里，不会联网上传。</div>
+            <div class="data-sub">默认仅保存在这台设备的浏览器里；填写上方空间码后才会按需云同步。</div>
           </div>
           <div class="storage-box">
             <span>存储位置</span>
