@@ -1,5 +1,5 @@
 /* 5ive的考公计时器离线版 service worker：联网优先拉取最新界面，断网无缝回退缓存。 */
-const CACHE = 'gkt-web-v2.2.0';
+const CACHE = 'gkt-web-v2.2.1';
 const ASSETS = [
   './',
   './index.html',
@@ -44,7 +44,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match('./index.html').then((hit) => hit || new Response('离线状态下无法加载页面，请联网后重试。', {
+        .catch(() => caches.match('./index.html', { ignoreSearch: true }).then((hit) => hit || new Response('离线状态下无法加载页面，请联网后重试。', {
           status: 503,
           headers: { 'Content-Type': 'text/plain; charset=utf-8' },
         })))
@@ -55,7 +55,7 @@ self.addEventListener('fetch', (event) => {
   // 图标与 manifest：Stale-While-Revalidate（秒开同时后台刷新最新图标）
   if (url.pathname.includes('/icons/') || url.pathname.endsWith('/manifest.webmanifest')) {
     event.respondWith(
-      caches.match(request).then((hit) => {
+      caches.match(request, { ignoreSearch: true }).then((hit) => {
         const refresh = fetch(request, { cache: 'no-cache' })
           .then((response) => {
             if (response && response.ok && response.type === 'basic') {
@@ -64,7 +64,7 @@ self.addEventListener('fetch', (event) => {
             }
             return response;
           })
-          .catch(() => hit);
+          .catch(() => hit || new Response('', { status: 503, statusText: 'Offline' }));
         return hit || refresh;
       })
     );
@@ -72,15 +72,20 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((hit) => {
+    caches.match(request, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit;
-      return fetch(request).then((response) => {
-        if (response && response.ok && response.type === 'basic') {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
-        }
-        return response;
-      });
+      return fetch(request)
+        .then((response) => {
+          if (response && response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match('./index.html', { ignoreSearch: true }).then((fallback) => fallback || new Response('离线状态下无法加载资源，请联网后重试。', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        })));
     })
   );
 });
